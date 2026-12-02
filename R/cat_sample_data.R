@@ -81,7 +81,8 @@ cat_sample_data <- function(x,
                             ...,
                             n_votes = 100,
                             option = "all",
-                            verbose = TRUE) {
+                            verbose = TRUE,
+                            round = 1) {
 
   # Check if the object is of class elic_cat
   check_elic_obj(x, type = "cat", metadata = FALSE)
@@ -96,7 +97,7 @@ cat_sample_data <- function(x,
   check_n_votes(n_votes)
 
   # Get data
-  data <- cat_get_data(x, topic = topic, option = option)
+  data <- cat_get_data(x, topic = topic, option = option, round = round)
 
   out <- do_sampling(data, method, n_votes)
 
@@ -110,6 +111,7 @@ cat_sample_data <- function(x,
 
   # Add attribute with the name of the topic
   attr(out, "topic") <- topic
+  attr(out, "round") <- round
 
   out
 }

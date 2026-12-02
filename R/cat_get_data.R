@@ -17,6 +17,10 @@
 #'
 #' @author Sergio Vignali and Maude Vernet
 #'
+#' @details Options are selected from the requested topic and round. A known
+#' expert absent from that round has missing confidence and estimates for all
+#' its options.
+#'
 #' @examples
 #' # Create the elic_cat object for an elicitation process with three topics,
 #' # four options, five categories and a maximum of six experts per topic
@@ -46,7 +50,8 @@
 cat_get_data <- function(x,
                          topic,
                          ...,
-                         option = "all") {
+                         option = "all",
+                         round = 1) {
 
   # Check if the object is of class elic_cat
   check_elic_obj(x, type = "cat", metadata = FALSE)
@@ -64,7 +69,7 @@ cat_get_data <- function(x,
   check_empty_obj(x, type = "cat", round_topic = topic)
 
   if (length(option) == 1 && option == "all") {
-    out <- x[["data"]][[topic]]
+    out <- x[["data"]][[topic]][[round]]
   } else {
     # Check if option is available in the object
     check_value_in_element(x,
@@ -72,12 +77,12 @@ cat_get_data <- function(x,
                            value = option)
 
     # Check if option is not among the available options in the data
-    available_options <- unique(x[["data"]][[topic]][["option"]])
+    available_options <- unique(x[["data"]][[topic]][[round]][["option"]])
     diff <- setdiff(option, available_options)
 
     if (length(diff) > 0) {
       error <- "{cli::qty(diff)} Option{?s} {.val {diff}} not available in \\
-                topic {.val {topic}}."
+                topic {.val {topic}}, Round {round}."
       info <- "Available option{?s}: {.val {available_options}}."
       cli::cli_abort(c("Invalid value for argument {.arg option}:",
                        "x" = error,
@@ -85,7 +90,7 @@ cat_get_data <- function(x,
     }
     # Avoid overwrite dplyr variable
     vals <- option
-    out <- dplyr::filter(x[["data"]][[topic]],
+    out <- dplyr::filter(x[["data"]][[topic]][[round]],
                          .data[["option"]] %in% vals)
 
   }
