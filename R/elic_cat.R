@@ -1,4 +1,4 @@
-#' The elic_cat class: storing continuous elicitation metadata and data
+#' The elic_cat class: storing categorical elicitation metadata and data
 #'
 #' An `elic_cat` object is an object of class `elic_cat`. It keeps the
 #' information about your elicitation and the experts' responses together. It
@@ -14,7 +14,7 @@
 #'
 #' @section Object elements:
 #'
-#' There are 6 elements in the `elic_cat` object:
+#' There are 5 elements in the `elic_cat` object:
 #'
 #' * `topics`: character vector with the names of the topics investigated.
 #' * `options`: character vector with the names of the options investigated.
@@ -22,7 +22,7 @@
 #' * `experts`: numeric, indicating the maximum number of experts participating
 #' in the elicitation process for one topic.
 #' * `data`: list with the data collected during the elicitation process. The
-#' list has multiple elements, corresponding to the topics investigated.
+#' topic names are the names of this list.
 #'
 #' Moreover, the object has a `title` attribute that binds a name to the object.
 #'

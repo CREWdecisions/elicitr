@@ -11,7 +11,7 @@
 #' @param type character string with the type of plot, either _beeswarm_ or
 #' _violin_.
 #' @param title character string with the title of the plot. If `NULL`, the
-#' title will be the topic name.
+#' title shows the topic and round when available.
 #' @param ylab character string with the label of the y-axis.
 #' @param colours vector of colours to use for the categories.
 #' @param family character string with the font family to use in the plot.
@@ -97,6 +97,9 @@ plot.cat_sample <- function(x,
 
   if (is.null(title)) {
     title <- attr(x, "topic")
+    if (!is.null(attr(x, "round"))) {
+      title <- paste0(title, " (Round ", attr(x, "round"), ")")
+    }
   }
 
   x <- x |>
