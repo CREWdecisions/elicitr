@@ -31,14 +31,14 @@
 #'                        options = my_options,
 #'                        experts = 6,
 #'                        topics = my_topics) |>
-#'   cat_add_data(data_source = topic_1, topic = "topic_1") |>
-#'   cat_add_data(data_source = topic_2, topic = "topic_2") |>
-#'   cat_add_data(data_source = topic_3, topic = "topic_3")
+#'   cat_add_data(data_source = topic_1, topic = "topic_1", round = 1) |>
+#'   cat_add_data(data_source = topic_2, topic = "topic_2", round = 1) |>
+#'   cat_add_data(data_source = topic_3, topic = "topic_3", round = 1)
 #'
 #' # Sample data from Topic 1 for all options using the unweighted method
 #' samp <- cat_sample_data(my_elicit,
 #'                         method = "unweighted",
-#'                         topic = "topic_1")
+#'                         topic = "topic_1", round = 1)
 #'
 #' # Summarise the sampled data
 #' summary(samp, option = "option_1")

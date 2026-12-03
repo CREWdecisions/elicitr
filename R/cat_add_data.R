@@ -6,6 +6,7 @@
 #' `cat_add_data()` adds data to an [elic_cat] object from different sources.
 #'
 #' @param round An integer, 1 or 2, selecting the round within this topic. Defaults to 1.
+#' @param round Required integer, 1 or 2, selecting the round within this topic.
 #' @param x an object of class [elic_cat].
 #' @param data_source either a [`data.frame`][base::data.frame] or
 #' [`tibble`][tibble::tibble], a string with the path to a _csv_ or _xlsx_ file,
@@ -127,23 +128,23 @@
 #' # commands can be piped
 #' my_elicit <- cat_add_data(x,
 #'                           data_source = topic_1,
-#'                           topic = "topic_1") |>
-#'   cat_add_data(data_source = topic_2, topic = "topic_2") |>
-#'   cat_add_data(data_source = topic_3, topic = "topic_3")
+#'                           topic = "topic_1", round = 1) |>
+#'   cat_add_data(data_source = topic_2, topic = "topic_2", round = 1) |>
+#'   cat_add_data(data_source = topic_3, topic = "topic_3", round = 1)
 #' my_elicit
 #'
-#' # Add data for the first and second round from a csv file
+#' # Add first-round data for the three topics from CSV files
 #' files <- list.files(path = system.file("extdata", package = "elicitr"),
 #'                     pattern = "topic_",
 #'                     full.names = TRUE)
 #' my_elicit <- cat_add_data(x,
 #'                           data_source = files[1],
-#'                           topic = "topic_1") |>
-#'   cat_add_data(data_source = files[2], topic = "topic_2") |>
-#'   cat_add_data(data_source = files[3], topic = "topic_3")
+#'                           topic = "topic_1", round = 1) |>
+#'   cat_add_data(data_source = files[2], topic = "topic_2", round = 1) |>
+#'   cat_add_data(data_source = files[3], topic = "topic_3", round = 1)
 #' my_elicit
 #'
-#' # Add data for the first and second round from a xlsx file with three sheets
+#' # Add data for the three topics from a xlsx file with three sheets
 #' file <- list.files(path = system.file("extdata", package = "elicitr"),
 #'                    pattern = "topics",
 #'                    full.names = TRUE)
@@ -151,29 +152,29 @@
 #' my_elicit <- cat_add_data(x,
 #'                           data_source = file,
 #'                           sheet = 1,
-#'                           topic = "topic_1") |>
+#'                           topic = "topic_1", round = 1) |>
 #'   cat_add_data(data_source = file,
 #'                sheet = 2,
-#'                topic = "topic_2") |>
+#'                topic = "topic_2", round = 1) |>
 #'   cat_add_data(data_source = file,
 #'                sheet = 3,
-#'                topic = "topic_3")
+#'                topic = "topic_3", round = 1)
 #' my_elicit
 #' # Using the sheet name
 #' my_elicit <- cat_add_data(x,
 #'                           data_source = file,
 #'                           sheet = "Topic 1",
-#'                           topic = "topic_1") |>
+#'                           topic = "topic_1", round = 1) |>
 #'   cat_add_data(data_source = file,
 #'                sheet = "Topic 2",
-#'                topic = "topic_2") |>
+#'                topic = "topic_2", round = 1) |>
 #'   cat_add_data(data_source = file,
 #'                sheet = "Topic 3",
-#'                topic = "topic_3")
+#'                topic = "topic_3", round = 1)
 #' my_elicit
 #'
 #' @examplesIf interactive()
-#' # Add data for the first and second round from Google Sheets
+#' # Add data for the three topics from Google Sheets
 #' googlesheets4::gs4_deauth()
 #' gs <- "18VHeHB89P1s-6banaVoqOP-ggFmQZYx-z_31nMffAb8"
 #'
@@ -181,37 +182,37 @@
 #' my_elicit <- cat_add_data(x,
 #'                           data_source = gs,
 #'                           sheet = 1,
-#'                           topic = "topic_1") |>
+#'                           topic = "topic_1", round = 1) |>
 #'   cat_add_data(data_source = gs,
 #'                sheet = 2,
-#'                topic = "topic_2") |>
+#'                topic = "topic_2", round = 1) |>
 #'   cat_add_data(data_source = gs,
 #'                sheet = 3,
-#'                topic = "topic_3")
+#'                topic = "topic_3", round = 1)
 #' my_elicit
 #'
 #' # (You can also do this using the sheet name)
 #' \dontrun{
 #' my_elicit <- cat_add_data(x, data_source = gs,
 #'                           sheet = "Topic 1",
-#'                           topic = "topic_1") |>
+#'                           topic = "topic_1", round = 1) |>
 #'   cat_add_data(data_source = gs,
 #'                sheet = "Topic 2",
-#'                topic = "topic_2") |>
+#'                topic = "topic_2", round = 1) |>
 #'   cat_add_data(data_source = gs,
 #'                sheet = "Topic 3",
-#'                topic = "topic_3")
+#'                topic = "topic_3", round = 1)
 #' my_elicit
 #' }
 cat_add_data <- function(x,
                          data_source,
                          topic,
+                         round,
                          ...,
                          sep = ",",
                          sheet = 1,
                          verbose = TRUE,
                          anonymise = TRUE,
-                         round = 1,
                          overwrite = FALSE) {
 
   # Check if the object is of class elic_cat
@@ -225,6 +226,7 @@ cat_add_data <- function(x,
                          element = "topic",
                          value = topic)
 
+  check_round(round)
   # Read data
   data <- read_data(data_source,
                     sep = sep,
