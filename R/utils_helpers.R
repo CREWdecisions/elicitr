@@ -30,7 +30,7 @@ check_anonymise_round <- function(x, anonymise, type) {
 #'
 #' `omogenise_datasets()` is used to omogenise the data in Round 1 and Round 2.
 #'
-#' @param x [elic_cont][elicitr::elic_cont] object containing data from Round 1.
+#' @param x object containing data from Round 1.
 #' @param data tibble containing data from Round 2.
 #'
 #' @return A list with two elemnts, one containing the omogenised data for Round
