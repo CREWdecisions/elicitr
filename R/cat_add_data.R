@@ -293,8 +293,7 @@ cat_add_data <- function(x,
     x[["data"]][[topic]][["round_1"]] <- data
   } else {
     check_anonymise_round(x = x[["data"]][[topic]], anonymise, type = "cat")
-    x[["data"]][[topic]] <- omogenise_datasets(x = x, data = data,
-                                               topic = topic, round = round)
+    x[["data"]][[topic]] <- omogenise_datasets(x, data, topic = topic)
   }
 
   attr(x[["data"]][["topic"]], "anonymise") <- anonymise

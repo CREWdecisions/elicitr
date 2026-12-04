@@ -61,8 +61,8 @@ get_labels <- function(n,
 #' @return Data to add to the Round with added NAs.
 #' @noRd
 #'
-#' @author Sergio Vignali
 add_nas_rows <- function(data, experts) {
+#' @author Sergio Vignali and Maude Vernet
 
   n <- experts - nrow(data)
   nas <- matrix(nrow = n, ncol = ncol(data)) |>

@@ -38,11 +38,30 @@ check_anonymise_round <- function(x, anonymise, type) {
 #' @noRd
 #'
 #' @author Sergio Vignali and Maude Vernet
-omogenise_datasets <- function(x, data, type = "cont") {
+omogenise_datasets <- function(x, data, topic = NULL) {
+
   add_function <- paste0(type, "_add_data")
   start_function <- paste0(type, "_start")
 
   experts <- x[["experts"]]
+
+  if (!is.null(topic)) {
+    # make a one row per expert df like for cont data.
+    # Save the full response tables. Match one row per expert below.
+    rounds <- x[["data"]][[topic]]
+    rounds[["round_2"]] <- data
+    x[["data"]] <- lapply(rounds, function(responses) {
+      ids <- unique(responses$id[!is.na(responses$id)])
+      tibble::tibble(id = ids, submitted_id = ids)
+    })
+    if (nrow(x$data$round_1) < experts) {
+      x$data$round_1 <- add_nas_rows(x$data$round_1, experts)
+    }
+    data <- x$data$round_2
+  }
+
+  type <- ifelse(is.null(topic), "cont", "cat")
+
   nrow_round_1 <- nrow(x[["data"]][["round_1"]])
   nrow_round_2 <- nrow(data)
   n_diff <- nrow_round_1 - nrow_round_2
@@ -51,7 +70,7 @@ omogenise_datasets <- function(x, data, type = "cont") {
   round_1_has_nas <- anyNA(x[["data"]][["round_1"]][["id"]])
 
 
-  if (round_1_has_nas) {
+  aligned <- if (round_1_has_nas) {
     round_1_ids <- x[["data"]][["round_1"]][["id"]]
     round_2_ids <- data[["id"]]
     r1_diff_ids <- setdiff(round_2_ids, round_1_ids)
@@ -76,7 +95,7 @@ omogenise_datasets <- function(x, data, type = "cont") {
       }
 
       n <- length(r1_diff_ids)
-      if (n > 0 || type == "cont") {
+      if (is.null(topic) || n > 0L) {
         cli::cli_alert_info("The dataset in {.val Round 2} has {.val {n}} \\
                              {.cls id} not present in {.val Round 1}. \\
                              Th{?is/ese} {.cls id} ha{?s/ve} been added to \\
@@ -109,7 +128,8 @@ omogenise_datasets <- function(x, data, type = "cont") {
         info <- "Check raw data and if you want to update the dataset in \\
                  {.val Round 2} use {.fn elicitr::{add_function}} with \\
                  {.code overwrite = TRUE}."
-        if (n > 0 || type == "cont") {
+        if (!is.null(topic)) info <- "Check the expert IDs in the raw data."
+        if (is.null(topic) || n > 0) {
           cli::cli_warn(c(warn, "i" = info))
         }
 
@@ -123,12 +143,12 @@ omogenise_datasets <- function(x, data, type = "cont") {
                   {.val Round 1}."
         error2 <- "This brings the total number of expert to \\
                    {.val {total_experts}} while {.arg experts} was set to \\
-                   {.val {experts}} in {.fn elicitr::{start_function}}."
+                   {.val {experts}} in {.fn elicitr::{type}_start}."
         info <- "Check raw data. Either modify the metadata using \\
-                 {.fn elicitr::{start_function}} with {.arg experts} = \\
+                 {.fn elicitr::{type}_start} with {.arg experts} = \\
                  {.val {total_experts}} and reupload the data for both rounds,"
         info2 <- "or modify the dataset manually and upload it again with \\
-                  {.fn elicitr::{add_function}}."
+                  {.fn elicitr::{type}_add_data}."
         cli::cli_abort(c(text,
                          "x" = error,
                          " " = error2,
@@ -168,7 +188,7 @@ omogenise_datasets <- function(x, data, type = "cont") {
       # an error
       if (length(mis_in_round_2) > 0 && n_diff > 0) {
 
-        fn <- add_function
+        fn <- as.list(sys.call(-1))[[1]]
 
         missing <- setdiff(data[["id"]], x[["data"]][["round_1"]][["id"]])
         text <- "Automatic match between the dataset in {.val Round 1} and \\
@@ -195,15 +215,16 @@ omogenise_datasets <- function(x, data, type = "cont") {
                {.cls id} has been replaced."
 
       info <- "Check raw data and if you want to update the dataset in \\
-               {.val Round 2} use {.fn elicitr::{add_function}} with \\
+               {.val Round 2} use {.fn elicitr::{type}_add_data} with \\
                {.code overwrite = TRUE}."
+      if (!is.null(topic)) info <- "Check the expert IDs in the raw data."
       cli::cli_warn(c("!" = warn,
                       "i" = info))
 
       list(round_1 = x[["data"]][["round_1"]],
            round_2 = data)
     } else {
-      fn <- add_function
+      fn <- as.list(sys.call(-1))[[1]]
       # More than 1 id present in Round 2 is not in Round 1 ==> Raise an error
       missing <- setdiff(data[["id"]], x[["data"]][["round_1"]][["id"]])
       text <- "Automatic match between the dataset in {.val Round 1} and \\
@@ -220,4 +241,25 @@ omogenise_datasets <- function(x, data, type = "cont") {
                      call = rlang::caller_env())
     }
   }
+
+  if (is.null(topic)) {
+    rounds <- aligned
+  } else {
+
+    # Expand matched expert IDs using each round's own options and categories.
+    for (i in seq_along(rounds)) {
+      roster <- aligned[[i]]
+      panel <- roster$id[!is.na(roster$id)]
+      submitted <- !is.na(roster$submitted_id)
+      responses <- rounds[[i]]
+      pos <- match(responses$id, roster$submitted_id[submitted])
+      responses$id <- roster$id[submitted][pos]
+      layout <- unique(responses[c("option", "category")])
+      keys <- dplyr::cross_join(tibble::tibble(id = panel), layout)
+      rounds[[i]] <- dplyr::left_join(keys,
+                                      responses,
+                                      by = c("id", "option", "category"))
+    }
+  }
+  rounds
 }
