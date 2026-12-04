@@ -42,22 +42,22 @@ omogenise_datasets <- function(x, data, topic = NULL, round) {
 
   experts <- x[["experts"]]
 
-    round <- ifelse(round == 1, "round_1", "round_2")
-    other <- ifelse(round == 2, "round_1", "round_2")
+    round_data <- ifelse(round == 1, "round_1", "round_2")
+    other_data <- ifelse(round == 2, "round_1", "round_2")
 
   if (!is.null(topic)) {
     # make a one row per expert df like for cont data.
     # Save the full response tables. Match one row per expert below.
     rounds <- x[["data"]][[topic]]
-    rounds[[round]] <- data
+    rounds[[round_data]] <- data
     x[["data"]] <- lapply(rounds, function(responses) {
       ids <- unique(responses$id[!is.na(responses$id)])
       tibble::tibble(id = ids, submitted_id = ids)
     })
-    if (nrow(x[["data"]][[other]]) < experts) {
-      x[["data"]][[other]] <- add_nas_rows(x[["data"]][[other]], experts)
+    if (nrow(x[["data"]][[other_data]]) < experts) {
+      x[["data"]][[other_data]] <- add_nas_rows(x[["data"]][[other_data]], experts)
     }
-    data <- x[["data"]][[round]]
+    data <- x[["data"]][[round_data]]
   }
 
   type <- ifelse(is.null(topic), "cont", "cat")
@@ -65,34 +65,34 @@ omogenise_datasets <- function(x, data, topic = NULL, round) {
   add_function <- paste0(type, "_add_data")
   start_function <- paste0(type, "_start")
 
-  nrow_other <- nrow(x[["data"]][[other]])
-  nrow_round <- nrow(data)
-  n_diff <- nrow_other - nrow_round
-  all_ids <- union(x[["data"]][[other]][["id"]], data[["id"]])
+  nrow_other_data <- nrow(x[["data"]][[other_data]])
+  nrow_round_data <- nrow(data)
+  n_diff <- nrow_other_data - nrow_round_data
+  all_ids <- union(x[["data"]][[other_data]][["id"]], data[["id"]])
 
-  other_has_nas <- anyNA(x[["data"]][[other]][["id"]])
+  other_data_has_nas <- anyNA(x[["data"]][[other_data]][["id"]])
 
 
-  aligned <- if (other_has_nas) {
-    other_ids <- x[["data"]][[other]][["id"]]
-    round_ids <- data[["id"]]
-    r1_diff_ids <- setdiff(round_ids, other_ids)
-    r2_diff_ids <- setdiff(other_ids, round_ids) |>
+  aligned <- if (other_data_has_nas) {
+    other_data_ids <- x[["data"]][[other_data]][["id"]]
+    round_data_ids <- data[["id"]]
+    r1_diff_ids <- setdiff(round_data_ids, other_data_ids)
+    r2_diff_ids <- setdiff(other_data_ids, round_data_ids) |>
       stats::na.omit()
-    round_has_nas <- length(data[["id"]]) < x[["experts"]]
+    round_data_has_nas <- length(data[["id"]]) < x[["experts"]]
 
     # Check if all non NA id in round 1 are also in round 2
-    if (all(stats::na.omit(other_ids) %in% round_ids)) {
+    if (all(stats::na.omit(other_data_ids) %in% round_data_ids)) {
 
-      data_all <- dplyr::rows_upsert(x[["data"]][[other]], data,
+      data_all <- dplyr::rows_upsert(x[["data"]][[other_data]], data,
                                      by = "id")
       data <- data_all[rowSums(is.na(data_all)) != ncol(data_all), ]
 
-      r1_na_idx <- which(is.na(other_ids))
+      r1_na_idx <- which(is.na(other_data_ids))
       selection <- r1_na_idx[seq_along(r1_diff_ids)]
-      x[["data"]][[other]][["id"]][selection] <- r1_diff_ids
+      x[["data"]][[other_data]][["id"]][selection] <- r1_diff_ids
 
-      if (round_has_nas) {
+      if (round_data_has_nas) {
         data <- add_nas_rows(data,
                              x[["experts"]])
       }
@@ -105,21 +105,21 @@ omogenise_datasets <- function(x, data, topic = NULL, round) {
                              {.val Round 1} with {.val {NA}} values.")
       }
 
-      list(other = x[["data"]][[other]],
-           round = data)
+      list(other_data = x[["data"]][[other_data]],
+           round_data = data)
     } else {
-      r1_na_idx <- which(is.na(other_ids))
+      r1_na_idx <- which(is.na(other_data_ids))
       n <- length(r1_diff_ids)
-      r1_nas <- sum(is.na(other_ids))
+      r1_nas <- sum(is.na(other_data_ids))
 
       if (r1_nas >= length(r1_diff_ids)) {
-        data_all <- dplyr::rows_upsert(x[["data"]][[other]], data,
+        data_all <- dplyr::rows_upsert(x[["data"]][[other_data]], data,
                                        by = "id")
         data <- data_all[rowSums(is.na(data_all)) != ncol(data_all), ]
 
         selection <- r1_na_idx[seq_along(r1_diff_ids)]
-        x[["data"]][[other]][["id"]][selection] <- r1_diff_ids
-        r2_na_idx <- which(is.na(round_ids))
+        x[["data"]][[other_data]][["id"]][selection] <- r1_diff_ids
+        r2_na_idx <- which(is.na(round_data_ids))
         data[data[["id"]] %in% r2_diff_ids, -1] <- NA
         data <- add_nas_rows(data,
                              x[["experts"]])
@@ -136,10 +136,10 @@ omogenise_datasets <- function(x, data, topic = NULL, round) {
           cli::cli_warn(c(warn, "i" = info))
         }
 
-        list(other = x[["data"]][[other]],
-             round = data)
+        list(other_data = x[["data"]][[other_data]],
+             round_data = data)
       } else {
-        total_experts <- length(other_ids) - r1_nas + n
+        total_experts <- length(other_data_ids) - r1_nas + n
         text <- "Impossible to combine {.val Round 1} and {.val Round 2} \\
                  datasets:"
         error <- "{.val Round 2} has {.val {n}} {.cls id} not present in \\
@@ -162,38 +162,38 @@ omogenise_datasets <- function(x, data, topic = NULL, round) {
     }
   } else {
     # No NAs in Round 1 and Round 2 has one row for each expert
-    n <- length(all_ids) - nrow_other
+    n <- length(all_ids) - nrow_other_data
 
     # All id of Round 2 are also in Round 1 ==> reorder data in Round 2
     if (n == 0) {
 
-      mis_in_round <- setdiff(x[["data"]][[other]][["id"]], data[["id"]])
+      mis_in_round_data <- setdiff(x[["data"]][[other_data]][["id"]], data[["id"]])
 
-      data <- dplyr::rows_upsert(x[["data"]][[other]], data,
+      data <- dplyr::rows_upsert(x[["data"]][[other_data]], data,
                                  by = "id")
 
       # Round 2 could have less entries than experts ==> Fill with NAs
-      if (length(mis_in_round) > 0) {
-        data[data[["id"]] %in% mis_in_round, -1] <- NA
+      if (length(mis_in_round_data) > 0) {
+        data[data[["id"]] %in% mis_in_round_data, -1] <- NA
       }
 
-      list(other = x[["data"]][[other]],
-           round = data)
+      list(other_data = x[["data"]][[other_data]],
+           round_data = data)
 
     } else if (n == 1) {
       # Same number of rows in Round 1 and Round 2 but one id is different ==>
       # Consider it as a typo and replace it with the one from Round 1. Also
       # raise a warning.
-      mis_in_other <- setdiff(data[["id"]], x[["data"]][[other]][["id"]])
-      mis_in_round <- setdiff(x[["data"]][[other]][["id"]], data[["id"]])
+      mis_in_other_data <- setdiff(data[["id"]], x[["data"]][[other_data]][["id"]])
+      mis_in_round_data <- setdiff(x[["data"]][[other_data]][["id"]], data[["id"]])
 
       # Round 2 could have less entries than experts ==> Impossible match, raise
       # an error
-      if (length(mis_in_round) > 0 && n_diff > 0) {
+      if (length(mis_in_round_data) > 0 && n_diff > 0) {
 
         fn <- as.list(sys.call(-1))[[1]]
 
-        missing <- setdiff(data[["id"]], x[["data"]][[other]][["id"]])
+        missing <- setdiff(data[["id"]], x[["data"]][[other_data]][["id"]])
         text <- "Automatic match between the dataset in {.val Round 1} and \\
                  {.val Round 2} is not possible:"
         error <- "{.val Round 2} has {.val {1}} {.cls id} not present in \\
@@ -208,8 +208,8 @@ omogenise_datasets <- function(x, data, topic = NULL, round) {
                        call = rlang::caller_env())
       }
 
-      data[data[["id"]] == mis_in_other, "id"] <- mis_in_round
-      data <- dplyr::rows_upsert(x[["data"]][[other]], data,
+      data[data[["id"]] == mis_in_other_data, "id"] <- mis_in_round_data
+      data <- dplyr::rows_upsert(x[["data"]][[other_data]], data,
                                  by = "id")
 
       warn <- "Dataset for {.val Round 2} has {.val {1}} {.cls id} not \\
@@ -224,12 +224,12 @@ omogenise_datasets <- function(x, data, topic = NULL, round) {
       cli::cli_warn(c("!" = warn,
                       "i" = info))
 
-      list(other = x[["data"]][[other]],
-           round = data)
+      list(other_data = x[["data"]][[other_data]],
+           round_data = data)
     } else {
       fn <- as.list(sys.call(-1))[[1]]
       # More than 1 id present in Round 2 is not in Round 1 ==> Raise an error
-      missing <- setdiff(data[["id"]], x[["data"]][[other]][["id"]])
+      missing <- setdiff(data[["id"]], x[["data"]][[other_data]][["id"]])
       text <- "Automatic match between the dataset in {.val Round 1} and \\
                  {.val Round 2} is not possible:"
       error <- "{.val Round 2} has {.val {n}} {.cls id} not present in \\
@@ -245,10 +245,11 @@ omogenise_datasets <- function(x, data, topic = NULL, round) {
     }
   }
 
+  names(aligned) <- c(other, round)
+  aligned <- aligned[c("round_1", "round_2")]
+
   if (is.null(topic)) {
     rounds <- aligned
-    names(rounds) <- c(other, round)
-    rounds <- rounds[c("round_1", "round_2")]
   } else {
 
     # Expand matched expert IDs using each round's own options and categories.
