@@ -62,9 +62,21 @@ check_elic_obj <- function(x,
 #' @author Maude Vernet
 check_empty_obj <- function(x,
                             type,
-                            round_topic) {
+                            round_topic,
+                            topic = NULL) {
+  print_error <- FALSE
 
-  if (is.null(x[["data"]][[round_topic]])) {
+  if (!is.null(topic) && is.null(x[["data"]][[topic]][[round_topic]])) {
+
+      print_error <- TRUE
+
+  } else if (is.null(topic) && is.null(x[["data"]][[round_topic]])) {
+
+      print_error <- TRUE
+
+  }
+
+  if (print_error) {
 
     fn <- as.list(sys.call(-1))[[1]]
     fn_start <- paste0(type, "_start")
@@ -95,9 +107,18 @@ check_empty_obj <- function(x,
 #'
 #' @author Sergio Vignali and Maude Vernet
 check_round <- function(x) {
-  if (length(x) > 1 || !x %in% c(1, 2)) {
+  fn <- as.list(sys.call(-1))[[1]]
 
-    fn <- as.list(sys.call(-1))[[1]]
+  if (missing(x)) {
+    cli::cli_abort("Specify {.arg round} as 1 or 2.",
+                   call = rlang::caller_env())
+
+    cli::cli_abort(c("Incorrect value for {.arg round}:",
+                     "x" = "Argument {.arg round} must be specified.",
+                     "i" = "See {.fn elicitr::{fn}}."),
+                   call = rlang::caller_env())
+  }
+  if (length(x) != 1L || !is.numeric(x) || !x %in% c(1, 2)) {
 
     cli::cli_abort(c("Incorrect value for {.arg round}:",
                      "x" = "Argument {.arg round} can only be equal to \\
@@ -586,4 +607,132 @@ check_plot_type <- function(type, elic) {
                      " " = "See {.fn elicitr::{fn}} for more information."),
                    call = rlang::caller_env())
   }
+}
+
+# Two-round loading rules shared by the continuous and categorical importers.
+#'
+#' @param rounds the data of the variable to be checked.
+#' @param round the round where data is supposed ot be loaded.
+#' @param overwrite logical, whether data is supposed to replace other data.
+#' @param topic the topic to add data to (for categorical variables).
+#'
+#' @returns a list with the relevant messages or errors.
+#' @noRd
+#'
+#' @author Maude Vernet
+check_round_slot <- function(data, round, overwrite, topic = NULL) {
+  if (round == 2 && is.null(rounds[[1]])) {
+    if (!is.null(topic)) {
+      cli::cli_abort(c("{.val Round 1} is empty.",
+                       "x" = "Wrong value provided for {.arg round}.",
+                       " " = "Data can only be loaded in {.val Round 2} after
+                            data was loaded in {.val Round 1}.",
+                       "i" = "See {.fn elicitr::cat_add_data} for more \\
+                              information."),
+                     call = rlang::caller_env())
+    }
+    cli::cli_abort(c("{.val Round 1} is empty.",
+                     "x" = "Wrong value provided for {.arg round}.",
+                     " " = "Data can only be loaded in {.val Round 2} after
+                            data was loaded in {.val Round 1}.",
+                     "i" = "See {.fn elicitr::cont_add_data} for more \\
+                            information."),
+                   call = rlang::caller_env())
+  }
+  if (!is.null(rounds[[round]]) && !overwrite) {
+    if (!is.null(topic)) {
+      cli::cli_abort(c("Data for {.val Round {round}} already present:",
+                       "x" = "Set {.code overwrite = TRUE} if you want to \\
+                              overwrite them.",
+                       "i" = "See {.fn elicitr::cat_add_data} for more \\
+                              information."),
+                     call = rlang::caller_env())
+    }
+    cli::cli_abort(c("Data for {.val Round {round}} already present:",
+                     "x" = "Set {.code overwrite = TRUE} if you want to \\
+                            overwrite them.",
+                     "i" = "See {.fn elicitr::cont_add_data} for more \\
+                            information."),
+                   call = rlang::caller_env())
+  }
+}
+
+#' Check round data
+#'
+#' Check if the number of rows on the dataset are the same as the number of
+#' experts. If there are more data than experts, raises an error. If there are
+#' more experts than data, raise a warn and eventually adds NAs only for
+#' Round 1.
+#'
+#' @param data tibble with data belonging to the first round.
+#' @param experts numeric providing the number of experts.
+#' @param round integer indicating the elicitation round.
+#'
+#' @return An error or the data to add to the Round, eventually with added NAs.
+#' @noRd
+#'
+#' @author Sergio Vignali and Maude Vernet
+check_round_data <- function(data, experts, round, topic = NULL) {
+
+  if (nrow(data) != experts) {
+
+    # Number of experts and rows in data are not the same
+    if (nrow(data) > experts) {
+      if (!is.null(topic)) {
+        fn1 <- "cat"
+      } else {
+        fn1 <- "cont"
+      }
+      # More data than experts ==> Raise error
+      text <- "The dataset for {.val Round {round}} contains \\
+                {.val {nrow(data)}} rows but expects estimates from \\
+                {.val {experts}} experts."
+
+      if (round == 1) {
+        info <- "Check raw data or modify the {.cls elic_{fn1}} object by \\
+                 setting the number of experts to {.val {nrow(data)}} in \\
+                 {.fn elicitr::{fn1}_start} and load the data again."
+      } else {
+        info <- "Check raw data or modify the {.cls elic_{fn1}} object by \\
+                 setting the number of experts to {.val {nrow(data)}} in \\
+                 {.fn elicitr::{fn1}_start} and load the data for \\
+                 {.val Round 1} and {.val Round 2} again."
+      }
+
+      fn <- as.list(sys.call(-1))[[1]]
+
+      info2 <- "See {.fn elicitr::{fn}} for more information."
+
+      cli::cli_abort(c("Incorrect number of rows in dataset:",
+                       "x" = text,
+                       "i" = info,
+                       " " = info2),
+                     call = rlang::caller_env())
+    } else {
+      if (!is.null(topic)) {
+        fn1 <- "cat"
+      } else {
+        fn1 <- "cont"
+      }
+      # More experts than data ==> raise a warn
+      n_round <- nrow(data)
+      n_diff <- experts - n_round
+
+      # Add NAs is delegated to omogenise_datasets() when round == 2
+      if (round == 1) {
+        # Add NAs
+        data <- add_nas_rows(data, experts)
+      }
+
+      warn <- "The dataset for {.val Round {round}} has {.val {n_round}} rows \\
+               but expects {.val {experts}} experts. {.val {NA}}s added to \\
+               missing {.cls id}."
+      info <- "Check raw data and if you want to update the dataset use \\
+               {.fn elicitr::{fn1}_add_data} with {.code overwrite = TRUE}."
+      cli::cli_warn(c("!" = warn,
+                      "i" = info))
+    }
+  }
+
+  data
 }

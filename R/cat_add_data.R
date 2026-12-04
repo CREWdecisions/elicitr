@@ -5,8 +5,7 @@
 #'
 #' `cat_add_data()` adds data to an [elic_cat] object from different sources.
 #'
-#' @param round An integer, 1 or 2, selecting the round within this topic. Defaults to 1.
-#' @param round Required integer, 1 or 2, selecting the round within this topic.
+#' @param round An integer, 1 or 2, selecting the round within this topic.
 #' @param x an object of class [elic_cat].
 #' @param data_source either a [`data.frame`][base::data.frame] or
 #' [`tibble`][tibble::tibble], a string with the path to a _csv_ or _xlsx_ file,
@@ -227,6 +226,8 @@ cat_add_data <- function(x,
                          value = topic)
 
   check_round(round)
+  check_round_slot(x[["data"]][[topic]], round, overwrite, topic)
+
   # Read data
   data <- read_data(data_source,
                     sep = sep,
@@ -288,11 +289,19 @@ cat_add_data <- function(x,
   # confidence and estimate columns
   check_na(data)
 
-  x[["data"]][[topic]] <- data
+  if (round == 1 && is.null(x[["data"]][[topic]][["round_2"]])) {
+    x[["data"]][[topic]][["round_1"]] <- data
+  } else {
+    check_anonymise_round(x = x[["data"]][[topic]], anonymise, type = "cat")
+    x[["data"]][[topic]] <- omogenise_datasets(x = x, data = data,
+                                               topic = topic, round = round)
+  }
+
+  attr(x[["data"]][["topic"]], "anonymise") <- anonymise
 
   if (verbose) {
-    cli::cli_alert_success("Data added to Topic {.val {topic}} from \\
-                            {.val {src}}")
+    cli::cli_alert_success("Data added to Topic {.val {topic}}, Round {round} \\
+                            from {.val {src}}")
   }
 
   x

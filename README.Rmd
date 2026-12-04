@@ -54,7 +54,7 @@ library(elicitr)
 
 ### Elicitation of continuous variables
 
-Create the metadata object that will be able to hold the continuous data based on the elicitation design:
+Create the elic_cont object holding the metadata. Later, that object will be able to hold continuous data and check whether the data fits expectations based on the elicitation design described in the metadata:
 
 ```{r load-data}
 my_elic_cont <- cont_start(var_names = c("var1", "var2", "var3"),
@@ -65,7 +65,7 @@ my_elic_cont <- cont_start(var_names = c("var1", "var2", "var3"),
 my_elic_cont
 ```
 
-Load the continuous data into the metadata object
+Load the continuous data into the elic object
 (round_1 and round_2 data are provided as example datasets in the package).
 This is how your data should look like before they are added to the metadata:
 
@@ -75,8 +75,11 @@ round_1
 round_2
 ```
 
-Load the data into the metadata object:
+Load the data into the elic_cont object:
 Data can also be imported from a GoogleSheet. See the function documentation for more details.
+
+As proposed in the IDEA protocol, a continuous elicitation can hold two elicitation rounds. \
+Load and sample the revised judgements as follows:
 
 ```{r add data to the metadata object}
 my_elic_cont <- cont_add_data(my_elic_cont,
@@ -88,7 +91,7 @@ my_elic_cont <- cont_add_data(my_elic_cont,
 my_elic_cont
 ```
 
-View the data stored in the elicitation object:
+View the data stored in the elic_cont object:
 
 ```{r get data from elicitation object}
 cont_get_data(my_elic_cont, round = 1)
@@ -156,7 +159,7 @@ plot(samp_cont, var = "var3", type = "density",
 
 ### Elicitation of categorical variables
 
-Create the metadata object that will be able to hold the categorical data based on the elicitation design:
+Create the elic_cat object holding the metadata. Later, that object will be able to hold categorical data and check whether the data fits expectations based on the elicitation design described in the metadata:
 Categories correspond to impact levels and options to islands in Vernet, M. et al. (2024).
 
 ```{r load-cat-data}
@@ -177,7 +180,7 @@ my_elic_cat <- cat_start(topics = c("Mechanism1",
 my_elic_cat
 ```
 
-Load the categorical data into the metadata object
+Load the categorical data into the elic_cat object
 (topic_1, topic_2 and topic_3 data are provided as example datasets in the package): \
 Here is an example of data correctly formatted for an elicitation with two options and five categories (only one expert is shown):
 
@@ -199,24 +202,45 @@ expert 1     option 2     category 5            35          0.66
 ```{r add data to categirical metadata object}
 my_elic_cat <- cat_add_data(my_elic_cat,
                             data_source = topic_1,
-                            topic = "Mechanism1")
+                            topic = "Mechanism1",
+                            round = 1)
 
 my_elic_cat <- cat_add_data(my_elic_cat,
                             data_source = topic_2,
-                            topic = "Mechanism2")
+                            topic = "Mechanism2",
+                            round = 1)
 
 my_elic_cat <- cat_add_data(my_elic_cat,
                             data_source = topic_3,
-                            topic = "Mechanism3")
+                            topic = "Mechanism3",
+                            round = 1)
 
 my_elic_cat
 ```
+
+As proposed in the IDEA protocol, each topic can hold two elicitation rounds. \
+Load and sample the revised judgements as follows:
+
+```r
+my_elic_cat <- cat_add_data(my_elic_cat, 
+                            revised_responses,
+                            topic = "Mechanism1",
+                            round = 2)
+cat_sample_data(my_elic_cat,
+                method = "weighted",
+                topic = "Mechanism1",
+                round = 2)
+```
+
+Specify `round = 1` even for a single-round elicitation. Use `overwrite = TRUE` to replace a
+previously loaded round.
 
 View the data stored in the elicitation object:
 
 ```{r get data from categorical data}
 cat_get_data(my_elic_cat,
-             topic = "Mechanism1")
+             topic = "Mechanism1",
+             round = 1)
 ```
 
 Data can be sampled from the elicitation object using the unweighted or weighted method:
@@ -224,19 +248,22 @@ Data can be sampled from the elicitation object using the unweighted or weighted
 ```{r sample data from categorical data}
 samp_cat_unweighted <- cat_sample_data(my_elic_cat,
                             topic = "Mechanism1",
-                            method = "unweighted")
+                            method = "unweighted",
+                            round = 1)
 samp_cat_unweighted
 
 samp_cat_weighted <- cat_sample_data(my_elic_cat,
                             topic = "Mechanism3",
-                            method = "weighted")
+                            method = "weighted",
+                            round = 1)
 samp_cat_weighted
 ```
 
 And the sample summarised:
 
 ```{r sample-summary from categorical data}
-summary(samp_cat_unweighted, option = "option_2")
+summary(samp_cat_unweighted,
+        option = "option_2")
 ```
 
 And plotted as violin plots:
@@ -245,7 +272,7 @@ And plotted as violin plots:
 #| fig.alt: >
 #|  Density plot of the sampled data for variable 3.
 plot(samp_cat_unweighted,
-     title = "Sampled data for Mechanism1")
+     title = "Sampled data for Mechanism 1")
 ```
 
 ## Similar packages

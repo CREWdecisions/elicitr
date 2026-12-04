@@ -32,26 +32,26 @@
 #'                        options = my_options,
 #'                        categories = my_categories,
 #'                        experts = 6) |>
-#'   cat_add_data(data_source = topic_1, topic = "topic_1") |>
-#'   cat_add_data(data_source = topic_2, topic = "topic_2") |>
-#'   cat_add_data(data_source = topic_3, topic = "topic_3")
+#'   cat_add_data(data_source = topic_1, topic = "topic_1", round = 1) |>
+#'   cat_add_data(data_source = topic_2, topic = "topic_2", round = 1) |>
+#'   cat_add_data(data_source = topic_3, topic = "topic_3", round = 1)
 #'
 #' # Get all data from Topic 1
-#' cat_get_data(my_elicit, topic = "topic_1")
+#' cat_get_data(my_elicit, topic = "topic_1", round = 1)
 #'
 #' # Get data by option name----
 #' # Get data for option_1 from Topic 2
-#' cat_get_data(my_elicit, topic = "topic_2", option = "option_1")
+#' cat_get_data(my_elicit, topic = "topic_2", option = "option_1", round = 1)
 #'
 #' # Get data for option_1 and option_3 from Topic 3
 #' cat_get_data(my_elicit,
 #'              topic = "topic_3",
-#'              option = c("option_1", "option_3"))
+#'              option = c("option_1", "option_3"), round = 1)
 cat_get_data <- function(x,
                          topic,
+                         round,
                          ...,
-                         option = "all",
-                         round = 1) {
+                         option = "all") {
 
   # Check if the object is of class elic_cat
   check_elic_obj(x, type = "cat", metadata = FALSE)
@@ -66,7 +66,8 @@ cat_get_data <- function(x,
                          value = topic)
 
   # Check if the object is of class elic_cat
-  check_empty_obj(x, type = "cat", round_topic = topic)
+  check_round(round)
+  check_empty_obj(x, type = "cat", round_topic = round, topic = topic)
 
   if (length(option) == 1 && option == "all") {
     out <- x[["data"]][[topic]][[round]]

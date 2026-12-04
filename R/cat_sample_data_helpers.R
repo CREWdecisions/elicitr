@@ -26,7 +26,9 @@ do_sampling <- function(x, method, n_votes) {
   for (s in options) {
 
     estimates <- get_estimates(x, s)
-    conf <- get_conf(x, s, length(categories))
+    conf <- get_conf(x, s, experts)
+
+    estimates <- estimates[match(experts, estimates$id), , drop = FALSE]
 
     # Determine n sample of each expert
     n_samp <- get_boostrap_n_sample(experts, n_votes, weights = conf,
@@ -99,16 +101,11 @@ get_estimates <- function(x, y) {
 #'
 #' @param x [`tibble`][tibble::tibble] with the expert estimates.
 #' @param y character string with the option name.
-#' @param z numeric indicating the number of categories.
+#' @param experts vector of expert IDs in sampling order.
 #'
-#' @returns A numeric vector with the confidence values.
+#' @returns Confidence values in the requested order.
 #' @noRd
-#'
-#' @author Sergio Vignali
-get_conf <- function(x, y, z) {
-
-  x |>
-    dplyr::filter(dplyr::row_number() %% z == 1,
-                  .data[["option"]] == y) |>
-    dplyr::pull("confidence")
+get_conf <- function(x, y, experts) {
+  rows <- x[x$option == y, c("id", "confidence")]
+  rows$confidence[match(experts, rows$id)]
 }

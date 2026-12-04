@@ -31,7 +31,8 @@ var_labels <- list("1p" = "best",
 #'   detail.
 #' @param verbose logical, if `TRUE` it prints informative messages.
 #' @param anonymise logical, if `TRUE` expert names are anonymised before adding
-#'   the data to the [elic_cont][elicitr::elic_cont] object.
+#'   the data to the [elic_cont][elicitr::elic_cont] object. If two rounds of
+#'   data are added, the anonymise argument must be the same for both rounds.
 #'
 #' @section Rounds: [elicitr][elicitr] supports two elicitation rounds,
 #'   following approaches such as the Delphi and IDEA protocols. The idea behind
@@ -232,36 +233,21 @@ cont_add_data <- function(x,
                         elic_types = x[["elic_types"]])
 
   # Add data to the given round
-  obj_data <- x[["data"]][[round]]
-  if (round == 2 && is.null(x[["data"]][[1]])) {
+  check_round_slot(x[["data"]], round, overwrite)
+  if (round == 1) {
 
-    fn <- as.list(sys.call())[[1]]
-    cli::cli_abort(c("{.val Round 1} is empty.",
-                     "x" = "Wrong value provided for {.arg round}.",
-                     " " = "Data can only be loaded in {.val Round 2} after \\
-                     data was loaded in {.val Round 1}.",
-                     "i" = "See {.fn elicitr::{fn}} for more information."))
-  } else if ((!is.null(obj_data) && overwrite) || is.null(obj_data)) {
-
-    if (round == 1) {
-
-      x[["data"]][[round]] <- check_round_data(data, x[["experts"]], round)
-
-    } else {
-      # Omogenise data
-      data <- check_round_data(data, x[["experts"]], round)
-      ds <- omogenise_datasets(x, data)
-      x[["data"]][["round_1"]] <- ds[["round_1"]]
-      x[["data"]][["round_2"]] <- ds[["round_2"]]
-    }
+    x[["data"]][[round]] <- check_round_data(data, x[["experts"]], round)
 
   } else {
-    fn <- as.list(sys.call())[[1]]
-    cli::cli_abort(c("Data for {.val Round {round}} already present:",
-                     "x" = "Set {.code overwrite = TRUE} if you want to \\
-                            overwrite them.",
-                     "i" = "See {.fn elicitr::{fn}} for more information."))
+    # Omogenise data
+    data <- check_round_data(data, x[["experts"]], round)
+    check_anonymise_round(x = x[["data"]], anonymise, type = "cont")
+    ds <- omogenise_datasets(x, data)
+    x[["data"]][["round_1"]] <- ds[["round_1"]]
+    x[["data"]][["round_2"]] <- ds[["round_2"]]
   }
+
+  attr(x[["data"]], "anonymise") <- anonymise
 
   if (verbose) {
     cli::cli_alert_success("Data added to {.val {paste(\"Round\", round)}} \\
