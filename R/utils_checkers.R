@@ -612,7 +612,7 @@ check_plot_type <- function(type, elic) {
 # Two-round loading rules shared by the continuous and categorical importers.
 #'
 #' @param rounds the data of the variable to be checked.
-#' @param round the round where data is supposed ot be loaded.
+#' @param round the round where data is supposed to be loaded.
 #' @param overwrite logical, whether data is supposed to replace other data.
 #' @param topic the topic to add data to (for categorical variables).
 #'
@@ -620,39 +620,22 @@ check_plot_type <- function(type, elic) {
 #' @noRd
 #'
 #' @author Maude Vernet
-check_round_slot <- function(data, round, overwrite, topic = NULL) {
+check_round_slot <- function(rounds, round, overwrite, topic = NULL) {
+  fn1 <- ifelse(is.null(topic), "cont_add_data", "cat_add_data")
+
   if (round == 2 && is.null(rounds[[1]])) {
-    if (!is.null(topic)) {
-      cli::cli_abort(c("{.val Round 1} is empty.",
-                       "x" = "Wrong value provided for {.arg round}.",
-                       " " = "Data can only be loaded in {.val Round 2} after
-                            data was loaded in {.val Round 1}.",
-                       "i" = "See {.fn elicitr::cat_add_data} for more \\
-                              information."),
-                     call = rlang::caller_env())
-    }
     cli::cli_abort(c("{.val Round 1} is empty.",
                      "x" = "Wrong value provided for {.arg round}.",
                      " " = "Data can only be loaded in {.val Round 2} after
                             data was loaded in {.val Round 1}.",
-                     "i" = "See {.fn elicitr::cont_add_data} for more \\
-                            information."),
+                     "i" = "See {.fn elicitr::{fn1}} for more information."),
                    call = rlang::caller_env())
   }
   if (!is.null(rounds[[round]]) && !overwrite) {
-    if (!is.null(topic)) {
-      cli::cli_abort(c("Data for {.val Round {round}} already present:",
-                       "x" = "Set {.code overwrite = TRUE} if you want to \\
-                              overwrite them.",
-                       "i" = "See {.fn elicitr::cat_add_data} for more \\
-                              information."),
-                     call = rlang::caller_env())
-    }
     cli::cli_abort(c("Data for {.val Round {round}} already present:",
                      "x" = "Set {.code overwrite = TRUE} if you want to \\
                             overwrite them.",
-                     "i" = "See {.fn elicitr::cont_add_data} for more \\
-                            information."),
+                     "i" = "See {.fn elicitr::{fn1}} for more information."),
                    call = rlang::caller_env())
   }
 }

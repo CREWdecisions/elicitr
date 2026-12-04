@@ -242,7 +242,7 @@ cont_add_data <- function(x,
     # Omogenise data
     data <- check_round_data(data, x[["experts"]], round)
     check_anonymise_round(x = x[["data"]], anonymise, type = "cont")
-    ds <- omogenise_datasets(x, data)
+    ds <- omogenise_datasets(x = x, data = data, round = round)
     x[["data"]][["round_1"]] <- ds[["round_1"]]
     x[["data"]][["round_2"]] <- ds[["round_2"]]
   }
