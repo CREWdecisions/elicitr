@@ -54,10 +54,10 @@ omogenise_datasets <- function(x, data, topic = NULL, round) {
       ids <- unique(responses$id[!is.na(responses$id)])
       tibble::tibble(id = ids, submitted_id = ids)
     })
-    if (nrow(x$data$other) < experts) {
-      x$data$other <- add_nas_rows(x$data$other, experts)
+    if (nrow(x[["data"]][[other]]) < experts) {
+      x[["data"]][[other]] <- add_nas_rows(x[["data"]][[other]], experts)
     }
-    data <- x$data$round
+    data <- x[["data"]][[round]]
   }
 
   type <- ifelse(is.null(topic), "cont", "cat")
