@@ -152,14 +152,13 @@ omogenise_datasets <- function(x, data, topic = NULL, round) {
                    {.val {experts}} in {.fn elicitr::{type}_start}."
         info <- "Check raw data. Either modify the metadata using \\
                  {.fn elicitr::{type}_start} with {.arg experts} = \\
-                 {.val {total_experts}} and reupload the data for both rounds,"
-        info2 <- "or modify the dataset manually and upload it again with \\
-                  {.fn elicitr::{type}_add_data}."
+                 {.val {total_experts}} and reupload the data for both \\
+                 rounds, or modify the dataset manually and upload it again \\
+                 with {.fn elicitr::{type}_add_data}."
         cli::cli_abort(c(text,
                          "x" = error,
                          " " = error2,
-                         "i" = info,
-                         "y" = info2),
+                         "i" = info),
                        call = rlang::caller_env())
       }
     }
