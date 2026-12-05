@@ -102,9 +102,8 @@ omogenise_datasets <- function(x, data, topic = NULL, round) {
         cli::cli_alert_info("The dataset in {.val Round {round}} has \\
                              {.val {n}} {.cls id} not present in \\
                              {.val Round {3 - round}}. \\
-                             Th{?is/ese} {.cls id} ha{?s/ve} been added to \\
-                             {.val Round {3 - round}} with {.val {NA}} \\
-                             values.")
+                             {.cls id} added to {.val Round {3 - round}} with \\
+                             {.val {NA}} values.")
       }
 
       list(other_data = x[["data"]][[other_data]],
@@ -128,9 +127,8 @@ omogenise_datasets <- function(x, data, topic = NULL, round) {
 
         warn <- "The dataset in {.val Round {round}} has {.val {n}} \\
                  {.cls id} not present in {.val Round {3 - round}}. \\
-                 Th{?is/ese} {.cls id} ha{?s/ve} been added to \\
-                 {.val Round {3 - round}} with {.val NA} values but \\
-                 could be typo{?s} in the raw data."
+                 {.cls id} added to {.val Round {3 - round}} with {.val NA} \\
+                 values but could be typo{?s} in the raw data."
         info <- "Check raw data and if you want to update the dataset in \\
                  {.val Round {round}} use {.fn elicitr::{add_function}} \\
                  with {.code overwrite = TRUE}."
@@ -241,8 +239,8 @@ omogenise_datasets <- function(x, data, topic = NULL, round) {
                {.val Round {3 - round}} and {.val Round {round}} is not \\
                possible:"
       error <- "{.val Round {round}} has {.val {n}} {.cls id} not \\
-                present in {.val Round {3-}}."
-      error2 <- "The {.cls id} not present in {.val Round {3-}} are \\
+                present in {.val Round {3 - round}}."
+      error2 <- "The {.cls id} not present in {.val Round {3 - round}} are \\
                 {.val {missing}}."
       cli::cli_abort(c(text,
                        "x" = error,
