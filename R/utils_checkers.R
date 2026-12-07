@@ -308,7 +308,9 @@ check_columns <- function(x, y, type) {
     } else if (type == "cat") {
       info <-  "The columns in the data should be:"
       info2 <- "(1) the expert names, (2) the options, (3) the categories, \\
-      (4) the confidence and (5) the estimates."
+      (4) the confidence and (5) the estimates. If you prefer to not use \\
+      confidence levels, please provide a confidence column with confidence \\
+      set to 100 for all experts."
     }
 
     info3 <- "See Data format in {.fn elicitr::{fn}}."
