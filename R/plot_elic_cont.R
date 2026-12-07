@@ -158,7 +158,7 @@ plot.elic_cont <- function(x,
                      .data[["id"]])
   elic_type <- get_type(x, var, "elic")
   var_type <- get_type(x, var, "var")
-  idx <- seq_len(x[["experts"]])
+  idx <- seq_len(nrow(data))
 
   grouptruth <- check_grouptruth(group, ids, elic_type, data, truth)
 
