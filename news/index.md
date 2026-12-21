@@ -1,6 +1,8 @@
 # Changelog
 
-## elicitr (development version)
+## elicitr 2.0.0
+
+## elicitr 1.0.0
 
 - Categorical topics support two rounds with per-topic expert matching.
   The add, get and sample functions require an explicit round, including

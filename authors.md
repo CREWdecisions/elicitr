@@ -14,16 +14,16 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/CREWdecisions/elicitr/blob/v1.0.0/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/CREWdecisions/elicitr/blob/main/DESCRIPTION)
 
 Vernet M, Vignali S, Canessa S (2026). *elicitr: Processing and
-Aggregation of Expert Elicitation Data*. R package version 0.2.0,
+Aggregation of Expert Elicitation Data*. R package version 2.0.0,
 <https://crewdecisions.github.io/elicitr/>.
 
     @Manual{,
       title = {elicitr: Processing and Aggregation of Expert Elicitation Data},
       author = {Maude Vernet and Sergio Vignali and Stefano Canessa},
       year = {2026},
-      note = {R package version 0.2.0},
+      note = {R package version 2.0.0},
       url = {https://crewdecisions.github.io/elicitr/},
     }
