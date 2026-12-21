@@ -127,7 +127,8 @@
 #' # commands can be piped
 #' my_elicit <- cat_add_data(x,
 #'                           data_source = topic_1,
-#'                           topic = "topic_1", round = 1) |>
+#'                           topic = "topic_1",
+#'                           round = 1) |>
 #'   cat_add_data(data_source = topic_2, topic = "topic_2", round = 1) |>
 #'   cat_add_data(data_source = topic_3, topic = "topic_3", round = 1)
 #' my_elicit
@@ -138,7 +139,8 @@
 #'                     full.names = TRUE)
 #' my_elicit <- cat_add_data(x,
 #'                           data_source = files[1],
-#'                           topic = "topic_1", round = 1) |>
+#'                           topic = "topic_1",
+#'                           round = 1) |>
 #'   cat_add_data(data_source = files[2], topic = "topic_2", round = 1) |>
 #'   cat_add_data(data_source = files[3], topic = "topic_3", round = 1)
 #' my_elicit
