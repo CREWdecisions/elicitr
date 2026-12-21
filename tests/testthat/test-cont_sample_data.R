@@ -335,3 +335,25 @@ test_that("cont_sample_data ignores completely empty placeholder rows", {
 
   expect_identical(actual, expected)
 })
+
+test_that("Sampling checks the bounds of the first expert", {
+  # Only the first expert has a negative minimum after rescaling
+  y <- tibble::tibble(id = c("A", "B", "C", "D", "E", "F"),
+                      min = c(0, 4, 4, 4, 4, 4),
+                      max = rep(9, 6), best = rep(6, 6), conf = rep(75, 6))
+  x <- cont_start(var_names = "var1", var_types = "s", elic_types = "4",
+                  experts = 6, verbose = FALSE)
+  x <- cont_add_data(x, y, round = 1, verbose = FALSE)
+  p <- plot(x, round = 1, var = "var1", verbose = FALSE)
+  expect_equal(p[["data"]][["min"]][1], 0)
+  expect_equal(p[["data"]][["max"]][1], 10)
+
+  # Use the same draws to compare the bounds used for sampling and plotting
+  estimates <- p[["data"]][c("min", "max", "best")]
+  set.seed(123)
+  expected <- get_sample(estimates, rep(20, 6), 1, "4p")
+  set.seed(123)
+  out <- cont_sample_data(x, round = 1, var = "var1", n_votes = 20,
+                          verbose = FALSE)
+  expect_equal(out$value[1:20], expected)
+})

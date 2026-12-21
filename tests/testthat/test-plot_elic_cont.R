@@ -447,3 +447,69 @@ test_that("NAs are discarded correctly", {
                                   "var3_best", "var3_conf")] <- NA
   expect_snapshot(p <- plot(obj, round = 1, var = "var3", verbose = FALSE))
 })
+
+test_that("Four point estimates are rescaled only once", {
+  obj <- create_cont_obj()
+  data <- cont_get_data(obj, round = 1, var = "var3")
+
+  p <- plot(obj, round = 1, var = "var3", scale_conf = 90, verbose = FALSE)
+
+  best <- data[["var3_best"]]
+  conf <- data[["var3_conf"]]
+  min <- best - (best - data[["var3_min"]]) * 90 / conf
+  max <- best + (data[["var3_max"]] - best) * 90 / conf
+
+  expect_equal(p[["data"]][["min"]], pmax(0, pmin(1, min)))
+  expect_equal(p[["data"]][["max"]], pmax(0, pmin(1, max)))
+  expect_equal(p[["data"]][["best"]], best)
+})
+
+test_that("Missing estimates do not affect the bounds of other experts", {
+  # Only the last expert needs to be constrained
+  y <- tibble::tibble(id = c("A", "B", "C"), min = c(0.4, 0.3, 0.1),
+                      max = c(0.6, 0.7, 0.9), best = rep(0.5, 3),
+                      conf = c(80, 80, 60))
+  x <- cont_start(var_names = "var1", var_types = "p", elic_types = "4",
+                  experts = 3, verbose = FALSE)
+  x <- cont_add_data(x, y, round = 1, verbose = FALSE)
+  x[["data"]][["round_1"]][2, 2:5] <- NA
+  expect_snapshot(p <- plot(x, round = 1, var = "var1"))
+  expect_equal(p[["data"]][["min"]], c(0.375, NA, 0))
+  expect_equal(p[["data"]][["max"]], c(0.625, NA, 1))
+})
+
+test_that("Bounds of positive and negative estimates after rescaling", {
+  y <- tibble::tibble(id = c("A", "B"), min = c(0, 4), max = c(9, 6),
+                      best = c(6, 5), conf = c(60, 80))
+  x <- cont_start(var_names = "var1", var_types = "N", elic_types = "4",
+                  experts = 2, verbose = FALSE)
+  x <- cont_add_data(x, y, round = 1, verbose = FALSE)
+  expect_snapshot(p <- plot(x, round = 1, var = "var1"))
+  expect_equal(p[["data"]][["min"]], c(0, 3.75))
+  expect_equal(p[["data"]][["max"]], c(11, 6.25))
+
+  y$min <- c(-9, -6)
+  y$max <- c(-1, -4)
+  y$best <- c(-5, -5)
+  for (type in c("z", "r")) {
+    x <- cont_start(var_names = "var1", var_types = type, elic_types = "4",
+                    experts = 2, verbose = FALSE)
+    x <- cont_add_data(x, y, round = 1, verbose = FALSE)
+    expect_snapshot(p <- plot(x, round = 1, var = "var1"))
+    expect_equal(p[["data"]][["max"]], c(0, -3.75))
+    expect_equal(p[["data"]][["min"]][2], -6.25)
+  }
+})
+
+test_that("Unrestricted estimates can extend on both sides of zero", {
+  y <- tibble::tibble(id = c("A", "B"), min = c(-3, -6), max = c(3, 6),
+                      best = c(0, 0), conf = c(75, 75))
+  for (type in c("R", "Z")) {
+    x <- cont_start(var_names = "var1", var_types = type, elic_types = "4",
+                    experts = 2, verbose = FALSE)
+    x <- cont_add_data(x, y, round = 1, verbose = FALSE)
+    p <- plot(x, round = 1, var = "var1", verbose = FALSE)
+    expect_equal(p[["data"]][["min"]], c(-4, -8))
+    expect_equal(p[["data"]][["max"]], c(4, 8))
+  }
+})
