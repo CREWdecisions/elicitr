@@ -355,7 +355,7 @@ check_columns_type <- function(x, y) {
       error <- paste(error, "but of type {.val {unique(col_types[idx])}}.")
     }
 
-    if (y == "character") {
+    if (identical(y, "character")) {
       error <- paste0(error,
                       " avoid using expert names, options or categories \\
                        containing numbers only.")

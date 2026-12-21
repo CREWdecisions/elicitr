@@ -289,10 +289,10 @@ omogenise_datasets <- function(x, data, topic = NULL, round) {
 check_resc_na <- function(data, idx, var_type = var_type) {
   if (anyNA(data)) {
     has_na <- which(rowSums(is.na(data)) > 0)
-    data_na <- data[-has_na, ]
-    idx <- seq_len(nrow(data_na))
+    idx <- setdiff(idx, has_na)
   }
 
+  needs_resc <- FALSE
   if (var_type == "p") {
     needs_resc <- any(data[["min"]][idx] < 0) || any(data[["max"]][idx] > 1)
   } else if (var_type %in% c("N", "s")) {
@@ -308,7 +308,10 @@ check_resc_na <- function(data, idx, var_type = var_type) {
 #'
 #' @param data the data to be checked.
 #' @param idx the indices of the experts.
+#' @param verbose logical, if TRUE it prints informative messages.
 #' @param var_type the variable type
+#' @param elic_type character string with the elicitation type.
+#' @param scale_conf numeric, the scale factor for the confidence interval.
 #'
 #' @returns a logical indicating if rescaling is needed.
 #' @noRd
@@ -316,6 +319,7 @@ check_resc_na <- function(data, idx, var_type = var_type) {
 #' @author Maude Vernet
 constrain_rescale_data <- function(data,
                                    idx,
+                                   verbose,
                                    var_type = var_type,
                                    elic_type,
                                    scale_conf) {

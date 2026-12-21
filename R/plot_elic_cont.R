@@ -174,6 +174,7 @@ plot.elic_cont <- function(x,
   # Three or four points elicitation
   data <- constrain_rescale_data(data,
                                  idx,
+                                 verbose,
                                  var_type = var_type,
                                  elic_type,
                                  scale_conf)

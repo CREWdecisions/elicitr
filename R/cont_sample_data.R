@@ -187,7 +187,7 @@ cont_sample_data <- function(x,
                            variable {.val {v}}.")
     }
     estimates <- get_est(data, v, n_experts, var_type,
-                         elic_type, verbose, scale_conf)
+                         elic_type, verbose, scale_conf, idx)
 
     for (e in seq_along(experts)) {
 
