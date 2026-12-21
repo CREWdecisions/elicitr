@@ -141,12 +141,13 @@ check_column_format <- function(x, col) {
 #' to 100.
 #'
 #' @param x data.frame with the data to be checked.
+#' @param verbose logical, if TRUE it prints informative messages.
 #'
 #' @return An error if estimates for each expert and option don't sum to 1.
 #' @noRd
 #'
 #' @author Sergio Vignali, Maude Vernet
-check_sum_1 <- function(x) {
+check_sum_1 <- function(x, verbose) {
 
   sums <- x |>
     # Convert to factor to avoid unwanted reorder of the table rows
@@ -227,7 +228,7 @@ check_sum_1 <- function(x) {
         cli::cli_inform(c("i" = "Estimates sum to 100 for some \\
                           experts/options, and to 1 for others. \\
                           Rescaling the 1-sums to 100."))
-      } else {
+      } else if (verbose) {
         cli::cli_inform(c("i" = "Estimates sum to 1. Rescaling to 100."))
       }
 

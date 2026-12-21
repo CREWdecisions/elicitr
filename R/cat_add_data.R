@@ -283,7 +283,7 @@ cat_add_data <- function(x,
 
   # Check if estimates for each expert and option sum to 1. This is done after
   # anonymising the names to avoid exposing the names in the error message.
-  data <- check_sum_1(data)
+  data <- check_sum_1(data, verbose)
 
   # Check that NAs happen for all categories in an option and for both
   # confidence and estimate columns
