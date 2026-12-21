@@ -265,27 +265,16 @@ align_experts <- function(other_data, x, data, topic, round) {
     # Inform the user when new experts are added
     if (is.null(topic) || n > 0) {
 
-      if (length(missing_ids) == 0) {
-
-        cli::cli_alert_info("The dataset in {.val Round {round}} has \\
-                             {.val {n}} {.cls id} not present in \\
-                             {.val Round {3 - round}}. \\
-                             {.cls id} added to {.val Round {3 - round}} with \\
-                             {.val {NA}} values.")
-
-      } else {
-
-        warn <- "The dataset in {.val Round {round}} has {.val {n}} \\
+      warn <- "The dataset in {.val Round {round}} has {.val {n}} \\
                  {.cls id} not present in {.val Round {3 - round}}. \\
                  {.cls id} added to {.val Round {3 - round}} with {.val NA} \\
                  values but could be typo{?s} in the raw data."
-        info <- "Check raw data and if you want to update the dataset in \\
+      info <- "Check raw data and if you want to update the dataset in \\
                  {.val Round {round}} use {.fn elicitr::{type}_add_data} \\
                  with {.code overwrite = TRUE}."
 
-        cli::cli_warn(c(warn,
-                        "i" = info))
-      }
+      cli::cli_warn(c(warn,
+                      "i" = info))
     }
 
   } else if (n > 0) {
@@ -299,21 +288,11 @@ align_experts <- function(other_data, x, data, topic, round) {
                {.val Round {3 - round}} and {.val Round {round}} is not \\
                possible:"
 
-      if (n == 1) {
-
-        error <- "{.val Round {round}} has {.val {1}} {.cls id} not \\
+      error <- "{.val Round {round}} has {.val {n}} {.cls id} not \\
                   present in {.val Round {3 - round}} and {.val {n_diff}} \\
                   entries with NAs."
-        error2 <- "The {.cls id} not present in {.val Round {3 - round}} \\
+      error2 <- "The {.cls id} not present in {.val Round {3 - round}} \\
                    {?is/are} {.val {new_ids}}."
-
-      } else {
-
-        error <- "{.val Round {round}} has {.val {n}} {.cls id} not \\
-                  present in {.val Round {3 - round}}."
-        error2 <- "The {.cls id} not present in {.val Round {3 - round}} are \\
-                   {.val {new_ids}}."
-      }
 
       cli::cli_abort(c(text,
                        "x" = error,
