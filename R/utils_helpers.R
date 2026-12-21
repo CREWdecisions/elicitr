@@ -268,7 +268,7 @@ align_experts <- function(other_data, x, data, topic, round) {
       warn <- "The dataset in {.val Round {round}} has {.val {n}} \\
                  {.cls id} not present in {.val Round {3 - round}}. \\
                  {.cls id} added to {.val Round {3 - round}} with {.val NA} \\
-                 values but could be typo{?s} in the raw data."
+                 values but could be a typo{?s} in the raw data."
       info <- "Check raw data and if you want to update the dataset in \\
                  {.val Round {round}} use {.fn elicitr::{type}_add_data} \\
                  with {.code overwrite = TRUE}."
@@ -292,7 +292,7 @@ align_experts <- function(other_data, x, data, topic, round) {
                   present in {.val Round {3 - round}} and {.val {n_diff}} \\
                   entries with NAs."
       error2 <- "The {.cls id} not present in {.val Round {3 - round}} \\
-                   {?is/are} {.val {new_ids}}."
+                 {cli::qty(new_ids)} {?is/are} {.val {new_ids}}."
 
       cli::cli_abort(c(text,
                        "x" = error,

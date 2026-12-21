@@ -120,7 +120,7 @@
     Condition
       Error in `cont_add_data()`:
       ! Automatic match between the dataset in "Round 1" and "Round 2" is not possible:
-      x "Round 2" has 2 <id> not present in "Round 1".
+      x "Round 2" has 2 <id> not present in "Round 1" and 0 entries with NAs.
         The <id> not present in "Round 1" are "06d2130" and "3b842bc".
       i Check raw data. See `elicitr::cont_add_data()` for more information.
 
@@ -148,7 +148,7 @@
       i Check raw data and if you want to update the dataset use `elicitr::cont_add_data()` with `overwrite = TRUE`.
       Error in `cont_add_data()`:
       ! Automatic match between the dataset in "Round 1" and "Round 2" is not possible:
-      x "Round 2" has 2 <id> not present in "Round 1".
+      x "Round 2" has 2 <id> not present in "Round 1" and 2 entries with NAs.
         The <id> not present in "Round 1" are "06d2130" and "3b842bc".
       i Check raw data. See `elicitr::cont_add_data()` for more information.
 
@@ -162,7 +162,7 @@
       i Check raw data and if you want to update the dataset use `elicitr::cont_add_data()` with `overwrite = TRUE`.
       Error in `cont_add_data()`:
       ! Automatic match between the dataset in "Round 1" and "Round 2" is not possible:
-      x "Round 2" has 4 <id> not present in "Round 1".
+      x "Round 2" has 4 <id> not present in "Round 1" and 2 entries with NAs.
         The <id> not present in "Round 1" are "06d2130", "6c074fa", "7aa9fc1", and "3b842bc".
       i Check raw data. See `elicitr::cont_add_data()` for more information.
 
@@ -473,8 +473,9 @@
       Warning:
       ! The dataset for "Round 2" has 5 rows but expects 6 experts. NAs added to missing <id>.
       i Check raw data and if you want to update the dataset use `elicitr::cont_add_data()` with `overwrite = TRUE`.
-    Message
-      i The dataset in "Round 2" has 2 <id> not present in "Round 1". <id> added to "Round 1" with NA values.
+      Warning:
+      The dataset in "Round 2" has 2 <id> not present in "Round 1". <id> added to "Round 1" with "NA" values but could be a typo in the raw data.
+      i Check raw data and if you want to update the dataset in "Round 2" use `elicitr::cont_add_data()` with `overwrite = TRUE`.
 
 ---
 
@@ -485,7 +486,7 @@
       ! The dataset for "Round 2" has 4 rows but expects 6 experts. NAs added to missing <id>.
       i Check raw data and if you want to update the dataset use `elicitr::cont_add_data()` with `overwrite = TRUE`.
       Warning:
-      The dataset in "Round 2" has 2 <id> not present in "Round 1". <id> added to "Round 1" with "NA" values but could be typo in the raw data.
+      The dataset in "Round 2" has 2 <id> not present in "Round 1". <id> added to "Round 1" with "NA" values but could be a typo in the raw data.
       i Check raw data and if you want to update the dataset in "Round 2" use `elicitr::cont_add_data()` with `overwrite = TRUE`.
 
 ---
@@ -502,15 +503,19 @@
 
     Code
       out <- cont_add_data(y, data_source = round_2, round = 2, verbose = FALSE)
-    Message
-      i The dataset in "Round 2" has 1 <id> not present in "Round 1". <id> added to "Round 1" with NA values.
+    Condition
+      Warning:
+      The dataset in "Round 2" has 1 <id> not present in "Round 1". <id> added to "Round 1" with "NA" values but could be a typo in the raw data.
+      i Check raw data and if you want to update the dataset in "Round 2" use `elicitr::cont_add_data()` with `overwrite = TRUE`.
 
 ---
 
     Code
       out <- cont_add_data(y, data_source = round_2, round = 2, verbose = FALSE)
-    Message
-      i The dataset in "Round 2" has 3 <id> not present in "Round 1". <id> added to "Round 1" with NA values.
+    Condition
+      Warning:
+      The dataset in "Round 2" has 3 <id> not present in "Round 1". <id> added to "Round 1" with "NA" values but could be a typo in the raw data.
+      i Check raw data and if you want to update the dataset in "Round 2" use `elicitr::cont_add_data()` with `overwrite = TRUE`.
 
 ---
 
@@ -592,8 +597,9 @@
       Warning:
       ! Expert "Mar'Quasa Banks" did not reply to variable "var2".
       i If this is a mistake and you want to change and update the dataset use `elicitr::cont_add_data()` with `overwrite = TRUE`.
-    Message
-      i The dataset in "Round 2" has 1 <id> not present in "Round 1". <id> added to "Round 1" with NA values.
+      Warning:
+      The dataset in "Round 2" has 1 <id> not present in "Round 1". <id> added to "Round 1" with "NA" values but could be a typo in the raw data.
+      i Check raw data and if you want to update the dataset in "Round 2" use `elicitr::cont_add_data()` with `overwrite = TRUE`.
 
 ---
 
@@ -616,7 +622,7 @@
       ! The dataset for "Round 2" has 5 rows but expects 6 experts. NAs added to missing <id>.
       i Check raw data and if you want to update the dataset use `elicitr::cont_add_data()` with `overwrite = TRUE`.
       Warning:
-      The dataset in "Round 2" has 1 <id> not present in "Round 1". <id> added to "Round 1" with "NA" values but could be typo in the raw data.
+      The dataset in "Round 2" has 1 <id> not present in "Round 1". <id> added to "Round 1" with "NA" values but could be a typo in the raw data.
       i Check raw data and if you want to update the dataset in "Round 2" use `elicitr::cont_add_data()` with `overwrite = TRUE`.
 
 # All experts absent from Round 2 receive missing estimates
@@ -640,7 +646,7 @@
       ! The dataset for "Round 2" has 4 rows but expects 6 experts. NAs added to missing <id>.
       i Check raw data and if you want to update the dataset use `elicitr::cont_add_data()` with `overwrite = TRUE`.
       Warning:
-      The dataset in "Round 2" has 1 <id> not present in "Round 1". <id> added to "Round 1" with "NA" values but could be typo in the raw data.
+      The dataset in "Round 2" has 1 <id> not present in "Round 1". <id> added to "Round 1" with "NA" values but could be a typo in the raw data.
       i Check raw data and if you want to update the dataset in "Round 2" use `elicitr::cont_add_data()` with `overwrite = TRUE`.
 
 # Anonymisation across continuous rounds
