@@ -226,14 +226,8 @@ my_elic_cat <- cat_add_data(my_elic_cat,
                             revised_responses,
                             topic = "Mechanism1",
                             round = 2)
-cat_sample_data(my_elic_cat,
-                method = "weighted",
-                topic = "Mechanism1",
-                round = 2)
 ```
-
-Specify `round = 1` even for a single-round elicitation. Use `overwrite = TRUE` to replace a
-previously loaded round.
+Use `overwrite = TRUE` to replace a previously loaded round.
 
 View the data stored in the elicitation object:
 
@@ -243,7 +237,8 @@ cat_get_data(my_elic_cat,
              round = 1)
 ```
 
-Data can be sampled from the elicitation object using the unweighted or weighted method:
+Data can be sampled from the elicitation object using the unweighted or
+weighted method:
 
 ```{r sample data from categorical data}
 samp_cat_unweighted <- cat_sample_data(my_elic_cat,
@@ -271,12 +266,20 @@ And plotted as violin plots:
 ```{r sample-plot-categorical-data-violin}
 #| out.width: "60%"
 #| fig.alt: >
-#|  Violin plot of the sampled categorical data for Mechanism 1.
+#|  Violin plot of the sampled categorical data for Mechanism 1
 plot(samp_cat_unweighted,
-     title = "Sampled data for Mechanism 1")
+     title = "Sampled data for Mechanism 1, unweighted")
 ```
 
 ## Similar packages
 
-* {shelf} : Oakley, J. (2024). Package “SHELF” Tools to Support the Sheffield Elicitation Framework. https://doi.org/10.32614/CRAN.package.SHELF
-* {prefR} : Lepird, J. (2022). Package “prefeR” R Package for Pairwise Preference Elicitation. https://doi.org/10.32614/CRAN.package.prefeR
+* {shelf} : Oakley, J. et al. (2024). Package “SHELF” Tools to Support the 
+Sheffield Elicitation Framework. \
+https://doi.org/10.32614/CRAN.package.SHELF
+* {prefR} : Lepird, J. et al. (2022). Package “prefeR” R Package for Pairwise 
+Preference Elicitation. \
+https://doi.org/10.32614/CRAN.package.prefeR
+
+* {aggreCAT} : Gould, E. et al. (2023). Package "aggreCAT":An R Package for
+Mathematically Aggregating Expert Judgments. \
+https://doi.org/10.1371/journal.pone.0256919
