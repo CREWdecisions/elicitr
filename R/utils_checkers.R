@@ -110,11 +110,9 @@ check_round <- function(x) {
   fn <- as.list(sys.call(-1))[[1]]
 
   if (missing(x)) {
-    cli::cli_abort("Specify {.arg round} as 1 or 2.",
-                   call = rlang::caller_env())
 
     cli::cli_abort(c("Incorrect value for {.arg round}:",
-                     "x" = "Argument {.arg round} must be specified.",
+                     "x" = "Argument {.arg round} must be specified as 1 or 2.",
                      "i" = "See {.fn elicitr::{fn}}."),
                    call = rlang::caller_env())
   }
