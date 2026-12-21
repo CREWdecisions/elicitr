@@ -1,7 +1,7 @@
 test_that("Errors", {
   obj <- create_cat_obj()
   samp <- cat_sample_data(obj, method = "unweighted", topic = "topic_1",
-                          verbose = FALSE)
+                          round = 1, verbose = FALSE)
 
   # When option is not available in the data
   expect_snapshot(plot(samp, option = "option_7"), error = TRUE)
@@ -15,25 +15,25 @@ test_that("Errors", {
   expect_snapshot(plot(samp, type = "density"), error = TRUE)
 
   #When only NAs are present in the estimates
-  position <- obj[["data"]][["topic_1"]][["option"]] == "option_1"
-  obj[["data"]][["topic_1"]][["confidence"]][position] <- NA
-  obj[["data"]][["topic_1"]][["estimate"]][position] <- NA
+  position <- obj[["data"]][["topic_1"]][["round_1"]][["option"]] == "option_1"
+  obj[["data"]][["topic_1"]][["round_1"]][["confidence"]][position] <- NA
+  obj[["data"]][["topic_1"]][["round_1"]][["estimate"]][position] <- NA
 
   samp <- cat_sample_data(obj, method = "weighted",
-                          topic = "topic_1", verbose = FALSE)
+                          topic = "topic_1", round = 1, verbose = FALSE)
   expect_snapshot(plot(samp, option = "option_1", type = "beeswarm"),
                   error = TRUE)
 })
 
 test_that("Warning when only NA for an option", {
   obj <- create_cat_obj()
-  position <- obj[["data"]][["topic_1"]][["option"]] == "option_1"
-  obj[["data"]][["topic_1"]][["confidence"]][position] <- NA
-  obj[["data"]][["topic_1"]][["estimate"]][position] <- NA
+  position <- obj[["data"]][["topic_1"]][["round_1"]][["option"]] == "option_1"
+  obj[["data"]][["topic_1"]][["round_1"]][["confidence"]][position] <- NA
+  obj[["data"]][["topic_1"]][["round_1"]][["estimate"]][position] <- NA
 
   #one option
   samp <- cat_sample_data(obj, method = "weighted",
-                          topic = "topic_1", verbose = FALSE)
+                          topic = "topic_1", round = 1, verbose = FALSE)
   p <- plot(samp, type = "violin")
   expect_snapshot(p <- plot(samp, type = "violin"))
   expect_true(ggplot2::is_ggplot(p))
@@ -49,12 +49,12 @@ test_that("Warning when only NA for an option", {
                    unique(samp[["option"]])[-1])
 
   #multiple options
-  position <- obj[["data"]][["topic_1"]][["option"]] %in% c("option_2",
-                                                            "option_4")
-  obj[["data"]][["topic_1"]][["confidence"]][position] <- NA
-  obj[["data"]][["topic_1"]][["estimate"]][position] <- NA
+  position <- obj[["data"]][["topic_1"]][["round_1"]][["option"]] %in%
+    c("option_2", "option_4")
+  obj[["data"]][["topic_1"]][["round_1"]][["confidence"]][position] <- NA
+  obj[["data"]][["topic_1"]][["round_1"]][["estimate"]][position] <- NA
   samp <- cat_sample_data(obj, method = "weighted",
-                          topic = "topic_1", verbose = FALSE)
+                          topic = "topic_1", round = 1, verbose = FALSE)
   p <- plot(samp, type = "violin")
   expect_snapshot(p <- plot(samp, type = "violin"))
   expect_true(ggplot2::is_ggplot(p))
@@ -74,7 +74,7 @@ test_that("Output", {
   withr::local_pdf(NULL)
   obj <- create_cat_obj()
   samp <- cat_sample_data(obj, method = "unweighted", topic = "topic_1",
-                          verbose = FALSE)
+                          round = 1, verbose = FALSE)
 
   # When option is not specified
   p <- plot(samp)
@@ -160,4 +160,16 @@ test_that("Output", {
 
   expect_identical(p[["theme"]][["plot.title"]][["size"]], 14)
   expect_identical(p[["theme"]][["plot.title"]][["hjust"]], 1)
+})
+
+test_that("Default and custom titles for a round", {
+  obj <- create_cat_obj()
+  obj <- cat_add_data(obj, topic_1, topic = "topic_1", round = 2,
+                      verbose = FALSE)
+  out <- cat_sample_data(obj, method = "unweighted", topic = "topic_1",
+                         round = 2, option = "option_1", verbose = FALSE)
+  expect_identical(plot(out)[["labels"]][["title"]], "topic_1 (Round 2)")
+  expect_identical(plot(out, title = "Title")[["labels"]][["title"]], "Title")
+  attr(out, "round") <- NULL
+  expect_identical(plot(out)[["labels"]][["title"]], "topic_1")
 })

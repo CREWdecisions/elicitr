@@ -20,11 +20,14 @@ create_cat_obj <- function() {
             verbose = FALSE) |>
     cat_add_data(data_source = topic_1,
                  topic = "topic_1",
+                 round = 1,
                  verbose = FALSE) |>
     cat_add_data(data_source = topic_2,
                  topic = "topic_2",
+                 round = 1,
                  verbose = FALSE) |>
     cat_add_data(data_source = topic_3,
                  topic = "topic_3",
+                 round = 1,
                  verbose = FALSE)
 }
