@@ -45,6 +45,10 @@ the correctness of the provided data.
 metadata for the data collected during the elicitation process of categorical
 data.
 }
+\details{
+Each topic can have one or two elicitation rounds.
+Select the round when calling \code{\link[=cat_add_data]{cat_add_data()}} or \code{\link[=cat_sample_data]{cat_sample_data()}}.
+}
 \section{Experts}{
 
 

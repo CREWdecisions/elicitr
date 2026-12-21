@@ -33,7 +33,7 @@ vector with the options that you want to extract from the data. Use \code{all} f
 all options.}
 
 \item{title}{character string with the title of the plot. If \code{NULL}, the
-title will be the topic name.}
+title shows the topic and round when available.}
 
 \item{ylab}{character string with the label of the y-axis.}
 
@@ -72,14 +72,14 @@ my_elicit <- cat_start(categories = my_categories,
                        options = my_options,
                        experts = 6,
                        topics = my_topics) |>
-  cat_add_data(data_source = topic_1, topic = "topic_1") |>
-  cat_add_data(data_source = topic_2, topic = "topic_2") |>
-  cat_add_data(data_source = topic_3, topic = "topic_3")
+  cat_add_data(data_source = topic_1, topic = "topic_1", round = 1) |>
+  cat_add_data(data_source = topic_2, topic = "topic_2", round = 1) |>
+  cat_add_data(data_source = topic_3, topic = "topic_3", round = 1)
 
 # Sample data from Topic 1 for all options using the unweighted method
 samp <- cat_sample_data(my_elicit,
                         method = "unweighted",
-                        topic = "topic_1")
+                        topic = "topic_1", round = 1)
 
 # Plot the sampled data for all options
 plot(samp)

@@ -4,13 +4,15 @@
 \alias{cat_get_data}
 \title{Get data}
 \usage{
-cat_get_data(x, topic, ..., option = "all")
+cat_get_data(x, topic, round, ..., option = "all")
 }
 \arguments{
 \item{x}{an object of class \link{elic_cat}.}
 
 \item{topic}{character string that indicates the mechanism to which the data
 belongs.}
+
+\item{round}{An integer, 1 or 2, selecting the round within this topic.}
 
 \item{...}{Unused arguments, included only for future extensions of the
 function.}
@@ -27,6 +29,11 @@ A \code{\link[tibble:tibble]{tibble}} with the extracted data.
 
 Get data from an \link{elic_cat} object.
 }
+\details{
+Options are selected from the requested topic and round. A known
+expert absent from that round has missing confidence and estimates for all
+its options.
+}
 \examples{
 # Create the elic_cat object for an elicitation process with three topics,
 # four options, five categories and a maximum of six experts per topic
@@ -38,21 +45,21 @@ my_elicit <- cat_start(topics = my_topics,
                        options = my_options,
                        categories = my_categories,
                        experts = 6) |>
-  cat_add_data(data_source = topic_1, topic = "topic_1") |>
-  cat_add_data(data_source = topic_2, topic = "topic_2") |>
-  cat_add_data(data_source = topic_3, topic = "topic_3")
+  cat_add_data(data_source = topic_1, topic = "topic_1", round = 1) |>
+  cat_add_data(data_source = topic_2, topic = "topic_2", round = 1) |>
+  cat_add_data(data_source = topic_3, topic = "topic_3", round = 1)
 
 # Get all data from Topic 1
-cat_get_data(my_elicit, topic = "topic_1")
+cat_get_data(my_elicit, topic = "topic_1", round = 1)
 
 # Get data by option name----
 # Get data for option_1 from Topic 2
-cat_get_data(my_elicit, topic = "topic_2", option = "option_1")
+cat_get_data(my_elicit, topic = "topic_2", option = "option_1", round = 1)
 
 # Get data for option_1 and option_3 from Topic 3
 cat_get_data(my_elicit,
              topic = "topic_3",
-             option = c("option_1", "option_3"))
+             option = c("option_1", "option_3"), round = 1)
 }
 \seealso{
 Other cat data helpers:
