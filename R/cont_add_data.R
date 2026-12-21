@@ -216,7 +216,8 @@ cont_add_data <- function(x,
   if (!is.character(data[["id"]])) {
     fn <- as.list(sys.call())[[1]]
     cli::cli_abort(c("Malformated data.",
-                     "x" = "The first column does not contain the expert IDs.",
+                     "x" = "The first column is not of type {.val character}.",
+                     "y" = "Avoid using expert names containing numbers only.",
                      "i" = "See Data format in {.fn elicitr::{fn}}"))
   }
 

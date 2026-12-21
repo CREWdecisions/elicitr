@@ -334,7 +334,7 @@ check_columns <- function(x, y, type) {
 #' @return An error if the columns are not of the expected type.
 #' @noRd
 #'
-#' @author Sergio Vignali
+#' @author Sergio Vignali and Maude Vernet
 check_columns_type <- function(x, y) {
 
   col_types <- sapply(x, class)
@@ -353,6 +353,12 @@ check_columns_type <- function(x, y) {
                              {.val {unique(col_types[idx])}}.")
     } else {
       error <- paste(error, "but of type {.val {unique(col_types[idx])}}.")
+    }
+
+    if (y == "character") {
+      error <- paste0(error,
+                      " avoid using expert names, options or categories \\
+                       containing numbers only.")
     }
 
     info <- "See Data format in {.fn elicitr::{fn}}."

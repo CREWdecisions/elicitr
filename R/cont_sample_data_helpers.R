@@ -26,32 +26,11 @@ get_est <- function(data, v, n_experts, var_type,
 
   } else {
     # Three or four points elicitation
-    if (elic_type == "4p") {
-
-      # Rescale min and max
-      data <- rescale_data(data, scale_conf)
-      needs_resc <- any(data[["min"]] < 0,
-                        na.rm = TRUE) || any(data[["max"]] > 1,
-                                             na.rm = TRUE)
-
-      if (var_type == "p" && needs_resc) {
-
-        data[["min"]] <- pmax(0, pmin(1, data[["min"]]))
-        data[["max"]] <- pmax(0, pmin(1, data[["max"]]))
-        fn <- as.list(sys.call(-1))[[1]]
-        warn <- "Some values have been constrained to be between {.val {0}} \\
-                 and {.val {1}}."
-        cli::cli_warn(c("!" = warn,
-                        " " = "See the {.field scale_conf} section in the \\
-                               help page for {.fn elicitr::{fn}} for more \\
-                               information."))
-      }
-
-      if (verbose) {
-        cli::cli_alert_success("Rescaled min and max based on confidence \\
-                                estimates for variable {.val {v}}.")
-      }
-    }
+    data <- constrain_rescale_data(data,
+                                   idx,
+                                   var_type = var_type,
+                                   elic_type,
+                                   scale_conf)
 
     estimates <- dplyr::select(data,
                                2:4)

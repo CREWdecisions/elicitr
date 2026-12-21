@@ -275,3 +275,111 @@ omogenise_datasets <- function(x, data, topic = NULL, round) {
   }
   rounds
 }
+
+#' Check if rescaling needed and if NA present
+#'
+#' @param data the data to be checked.
+#' @param idx the indices of the experts.
+#' @param var_type the variable type
+#'
+#' @returns a logical indicating if rescaling is needed.
+#' @noRd
+#'
+#' @author Maude Vernet
+check_resc_na <- function(data, idx, var_type = var_type) {
+  if (anyNA(data)) {
+    has_na <- which(rowSums(is.na(data)) > 0)
+    data_na <- data[-has_na, ]
+    idx <- seq_len(nrow(data_na))
+  }
+
+  if (var_type == "p") {
+    needs_resc <- any(data[["min"]][idx] < 0) || any(data[["max"]][idx] > 1)
+  } else if (var_type %in% c("N", "s")) {
+    needs_resc <- any(data[["min"]][idx] < 0)
+  } else if (var_type %in% c("z", "r")) {
+    needs_resc <- any(data[["max"]][idx] >= 0)
+  }
+
+  needs_resc
+}
+
+#' Restrain and constrain data
+#'
+#' @param data the data to be checked.
+#' @param idx the indices of the experts.
+#' @param var_type the variable type
+#'
+#' @returns a logical indicating if rescaling is needed.
+#' @noRd
+#'
+#' @author Maude Vernet
+constrain_rescale_data <- function(data,
+                                   idx,
+                                   var_type = var_type,
+                                   elic_type,
+                                   scale_conf) {
+  if (elic_type == "4p") {
+    # Rescale min and max
+    data <- rescale_data(data, scale_conf)
+
+    needs_resc <- check_resc_na(data = data, idx = idx, var_type = var_type)
+
+    if (var_type == "p" && needs_resc) {
+
+      data[["min"]] <- pmax(0, pmin(1, data[["min"]]))
+      data[["max"]] <- pmax(0, pmin(1, data[["max"]]))
+
+      if (verbose) {
+        fn <- as.list(sys.call(-1))[[1]]
+
+        warn <- "Some probability estimates that were rescaled using \\
+               {.arg scale_conf} had to be constrained between {.val {0}} \\
+               and {.val {1}} because rescaling made them bypass these bounds."
+        cli::cli_warn(c("!" = warn,
+                        " " = "See the {.field scale_conf} section in the \\
+                             help page for {.fn elicitr::{fn}} for more \\
+                             information."))
+      }
+    }
+
+    if (var_type %in% c("N", "s") && needs_resc) {
+      data[["min"]] <- pmax(0, data[["min"]])
+
+      if (verbose) {
+        fn <- as.list(sys.call(-1))[[1]]
+
+        warn <- "Some positive estimates that were rescaled using \\
+               {.arg scale_conf} had to be constrained to a minimum value of \\
+               {.val {0}} because rescaling made them have a negative minimum."
+        cli::cli_warn(c("!" = warn,
+                        " " = "See the {.field scale_conf} section in the \\
+                             help page for {.fn elicitr::{fn}} for more \\
+                             information."))
+      }
+    }
+
+    if (var_type %in% c("z", "r") && needs_resc) {
+      data[["max"]] <- pmin(0, data[["max"]])
+
+      if (verbose) {
+        fn <- as.list(sys.call(-1))[[1]]
+
+        warn <- "Some positive estimates that were rescaled using \\
+               {.arg scale_conf} had to be constrained to a maximum value of \\
+               {.val {0}} because rescaling made them have a positive maximum."
+        cli::cli_warn(c("!" = warn,
+                        " " = "See the {.field scale_conf} section in the \\
+                             help page for {.fn elicitr::{fn}} for more \\
+                             information."))
+      }
+    }
+
+    if (verbose) {
+      cli::cli_alert_success("Rescaled min and max based on confidence \\
+                              estimates")
+    }
+  }
+
+  data
+}
