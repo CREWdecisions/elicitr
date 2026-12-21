@@ -215,8 +215,8 @@ summary(samp_cont)
 #>   Var      Min     Q1 Median   Mean     Q3    Max
 #>   <chr>  <dbl>  <dbl>  <dbl>  <dbl>  <dbl>  <dbl>
 #> 1 var1  -4     -2     -1     -1      1      1    
-#> 2 var2  11.0   14.5   16.3   16.3   18.4   22.6  
-#> 3 var3   0.498  0.673  0.717  0.716  0.762  0.870
+#> 2 var2  11.0   14.5   16.3   16.3   18.3   22.7  
+#> 3 var3   0.477  0.671  0.715  0.714  0.760  0.866
 ```
 
 And plotted as violin plots:
@@ -352,9 +352,14 @@ my_elic_cat <- cat_add_data(my_elic_cat,
                             revised_responses,
                             topic = "Mechanism1",
                             round = 2)
+cat_sample_data(my_elic_cat,
+                method = "weighted",
+                topic = "Mechanism1",
+                round = 2)
 ```
 
-Use `overwrite = TRUE` to replace a previously loaded round.
+Specify `round = 1` even for a single-round elicitation. Use
+`overwrite = TRUE` to replace a previously loaded round.
 
 View the data stored in the elicitation object:
 
@@ -393,16 +398,16 @@ samp_cat_unweighted
 #> # A tibble: 2,400 × 7
 #>    id      option   category_1 category_2 category_3 category_4 category_5
 #>    <chr>   <chr>         <dbl>      <dbl>      <dbl>      <dbl>      <dbl>
-#>  1 5ac97e0 option_1      0.538      0.249    0.0194     0.00443      0.189
-#>  2 5ac97e0 option_1      0.598      0.210    0.0112     0.0173       0.164
-#>  3 5ac97e0 option_1      0.454      0.171    0.0252     0.0135       0.337
-#>  4 5ac97e0 option_1      0.590      0.202    0.0238     0.0233       0.162
-#>  5 5ac97e0 option_1      0.594      0.145    0.0327     0.0217       0.207
-#>  6 5ac97e0 option_1      0.537      0.222    0.0427     0.0328       0.166
-#>  7 5ac97e0 option_1      0.651      0.192    0.0163     0.0175       0.123
-#>  8 5ac97e0 option_1      0.658      0.134    0.00681    0.0163       0.185
-#>  9 5ac97e0 option_1      0.524      0.196    0.0218     0.00792      0.250
-#> 10 5ac97e0 option_1      0.655      0.161    0.0129     0.0144       0.157
+#>  1 5ac97e0 option_1      0.638      0.155    0.0213     0.0152       0.171
+#>  2 5ac97e0 option_1      0.586      0.225    0.00780    0.0220       0.159
+#>  3 5ac97e0 option_1      0.507      0.182    0.0175     0.0115       0.281
+#>  4 5ac97e0 option_1      0.601      0.150    0.0174     0.0323       0.199
+#>  5 5ac97e0 option_1      0.569      0.170    0.0166     0.0166       0.228
+#>  6 5ac97e0 option_1      0.509      0.231    0.0114     0.0352       0.213
+#>  7 5ac97e0 option_1      0.567      0.163    0.0281     0.00613      0.235
+#>  8 5ac97e0 option_1      0.545      0.228    0.0288     0.0190       0.179
+#>  9 5ac97e0 option_1      0.564      0.174    0.0324     0.0320       0.198
+#> 10 5ac97e0 option_1      0.583      0.175    0.0127     0.0100       0.219
 #> # ℹ 2,390 more rows
 
 samp_cat_weighted <- cat_sample_data(my_elic_cat,
@@ -414,16 +419,16 @@ samp_cat_weighted
 #> # A tibble: 1,800 × 7
 #>    id      option   category_1 category_2 category_3 category_4 category_5
 #>    <chr>   <chr>         <dbl>      <dbl>      <dbl>      <dbl>      <dbl>
-#>  1 5ac97e0 option_1     0.107       0.462      0.157    0.0723       0.202
-#>  2 5ac97e0 option_1     0.103       0.499      0.157    0.0174       0.224
-#>  3 5ac97e0 option_1     0.138       0.450      0.168    0.0114       0.232
-#>  4 5ac97e0 option_1     0.0864      0.492      0.193    0.0225       0.206
-#>  5 5ac97e0 option_1     0.0791      0.508      0.204    0.0292       0.179
-#>  6 5ac97e0 option_1     0.0966      0.476      0.137    0.0199       0.271
-#>  7 5ac97e0 option_1     0.0536      0.536      0.196    0.0176       0.198
-#>  8 5ac97e0 option_1     0.111       0.519      0.186    0.0123       0.172
-#>  9 5ac97e0 option_1     0.132       0.444      0.227    0.00728      0.190
-#> 10 5ac97e0 option_1     0.0589      0.583      0.185    0.0217       0.151
+#>  1 5ac97e0 option_1     0.0965      0.540      0.156    0.0143       0.193
+#>  2 5ac97e0 option_1     0.147       0.491      0.129    0.0180       0.215
+#>  3 5ac97e0 option_1     0.170       0.445      0.128    0.00177      0.255
+#>  4 5ac97e0 option_1     0.0878      0.630      0.107    0.00239      0.172
+#>  5 5ac97e0 option_1     0.106       0.454      0.156    0.0314       0.252
+#>  6 5ac97e0 option_1     0.0973      0.473      0.196    0.0364       0.197
+#>  7 5ac97e0 option_1     0.149       0.449      0.229    0.00301      0.170
+#>  8 5ac97e0 option_1     0.105       0.542      0.150    0.0330       0.170
+#>  9 5ac97e0 option_1     0.0782      0.551      0.200    0.0201       0.150
+#> 10 5ac97e0 option_1     0.188       0.434      0.149    0.0277       0.201
 #> # ℹ 1,790 more rows
 ```
 
@@ -435,13 +440,13 @@ summary(samp_cat_unweighted,
         option = "option_2")
 #> $option_2
 #> # A tibble: 5 × 7
-#>   category       Min      Q1 Median   Mean     Q3   Max
-#>   <chr>        <dbl>   <dbl>  <dbl>  <dbl>  <dbl> <dbl>
-#> 1 category_1 0.00202 0.0277  0.0552 0.0655 0.0902 0.253
-#> 2 category_2 0.00583 0.0648  0.147  0.182  0.252  0.547
-#> 3 category_3 0.0214  0.0895  0.131  0.194  0.284  0.562
-#> 4 category_4 0       0.00662 0.0976 0.195  0.406  0.678
-#> 5 category_5 0.0318  0.255   0.333  0.363  0.447  0.802
+#>   category        Min      Q1 Median   Mean     Q3   Max
+#>   <chr>         <dbl>   <dbl>  <dbl>  <dbl>  <dbl> <dbl>
+#> 1 category_1 0.000997 0.0285  0.0560 0.0655 0.0911 0.253
+#> 2 category_2 0.00194  0.0650  0.141  0.185  0.244  0.622
+#> 3 category_3 0.0131   0.0875  0.132  0.194  0.286  0.588
+#> 4 category_4 0        0.00783 0.101  0.195  0.414  0.660
+#> 5 category_5 0.0346   0.249   0.327  0.360  0.428  0.808
 ```
 
 And plotted as violin plots:
@@ -449,22 +454,16 @@ And plotted as violin plots:
 ``` r
 
 plot(samp_cat_unweighted,
-     title = "Sampled data for Mechanism 1, unweighted")
+     title = "Sampled data for Mechanism 1")
 ```
 
-![Violin plot of the sampled categorical data for Mechanism
-1](reference/figures/README-sample-plot-categorical-data-violin-1.png)
+![Density plot of the sampled data for variable
+3.](reference/figures/README-sample-plot-categorical-data-violin-1.png)
 
 ## Similar packages
 
-- {shelf} : Oakley, J. et al. (2024). Package “SHELF” Tools to Support
-  the Sheffield Elicitation Framework.  
+- {shelf} : Oakley, J. (2024). Package “SHELF” Tools to Support the
+  Sheffield Elicitation Framework.
   <https://doi.org/10.32614/CRAN.package.SHELF>
-
-- {prefR} : Lepird, J. et al. (2022). Package “prefeR” R Package for
-  Pairwise Preference Elicitation.  
-  <https://doi.org/10.32614/CRAN.package.prefeR>
-
-- {aggreCAT} : Gould, E. et al. (2023). Package “aggreCAT”:An R Package
-  for Mathematically Aggregating Expert Judgments.  
-  <https://doi.org/10.1371/journal.pone.0256919>
+- {prefR} : Lepird, J. (2022). Package “prefeR” R Package for Pairwise
+  Preference Elicitation. <https://doi.org/10.32614/CRAN.package.prefeR>
