@@ -206,9 +206,10 @@ samp <- cont_sample_data(my_elicit, round = 2, var = "var3")
 samp <- cont_sample_data(my_elicit, round = 1, var = "var3",
                          weights = c(0.8, 0.7, 0.9, 0.7, 0.6, 0.9))
 #> ℹ Weights provided in argument `weights` used instead of confidence estimates to calculate the number of vote attributed to each expert in variable "var3".
-#> Warning: ! Some values have been constrained to be between 0 and 1.
-#>   See the scale_conf section in the help page for `elicitr::cont_sample_data()`
-#>   for more information.
+#> Warning: ! Some probability estimates that were rescaled using `scale_conf` had to be
+#>   constrained between 0 and 1 because rescaling made them bypass these bounds.
+#>   See the scale_conf section in the help page for `elicitr::get_est()` for more
+#>   information.
 #> ✔ Rescaled min and max based on confidence estimates for variable "var3".
 #> ✔ Data for "var3" sampled successfully using the "PERT" method.
 ```

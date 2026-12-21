@@ -13,11 +13,13 @@ cat_add_data(
   x,
   data_source,
   topic,
+  round,
   ...,
   sep = ",",
   sheet = 1,
   verbose = TRUE,
-  anonymise = TRUE
+  anonymise = TRUE,
+  overwrite = FALSE
 )
 ```
 
@@ -41,6 +43,10 @@ cat_add_data(
 
   character string that indicates the mechanism to which the data
   belongs.
+
+- round:
+
+  An integer, 1 or 2, selecting the round within this topic.
 
 - ...:
 
@@ -68,6 +74,12 @@ cat_add_data(
   the
   [elic_cat](https://crewdecisions.github.io/elicitr/reference/elic_cat.md)
   object.
+
+- overwrite:
+
+  logical, whether to overwrite existing data already added to the
+  [elic_cat](https://crewdecisions.github.io/elicitr/reference/elic_cat.md)
+  object. See section rounds for more detail.
 
 ## Value
 
@@ -105,8 +117,8 @@ follows:
   option and category. These estimates should sum up to 1
   (probabilities) (or 100 (percentages)) for each expert and option.
 
-The name of the columns is not important, `cat_add_data()` will
-overwrite them according to the following convention:
+The name of the columns is not important, cat_add_data will overwrite
+them according to the following convention:
 
 The first column will be renamed `id`, the second column `option`, the
 third column `category`, the fourth column `confidence`, and the fifth
@@ -140,6 +152,29 @@ reaches the
 [elic_cat](https://crewdecisions.github.io/elicitr/reference/elic_cat.md)
 object.
 
+## Rounds
+
+[elicitr](https://crewdecisions.github.io/elicitr/reference/elicitr-package.md)
+supports two elicitation rounds, following approaches such as the Delphi
+and IDEA protocols. The idea behind the two rounds is that experts first
+provide individual estimates, then review feedback or discuss
+differences before submitting revised estimates in a second round. This
+gives experts an opportunity to reconsider their judgments while
+retaining both sets of responses for comparison.
+
+When adding data to the
+[elic_cat](https://crewdecisions.github.io/elicitr/reference/elic_cat.md)
+object previously created with
+[cat_start](https://crewdecisions.github.io/elicitr/reference/cat_start.md),
+[elicitr](https://crewdecisions.github.io/elicitr/reference/elicitr-package.md)
+checks that the number of responses matches the declared number of
+experts. When adding round 2, it matches expert IDs across rounds and
+aligns their responses. It also flags inconsistencies in expert IDs and
+can correct a single differing ID as a presumed typo under specific
+conditions. Data must be loaded in round 1 before a second elicitation
+round can be loaded in round 2. To replace existing data, the argument
+*overwrite* must be set to *TRUE* in cat_add_data.
+
 ## See also
 
 Other cat data helpers:
@@ -171,15 +206,16 @@ x <- cat_start(topics = my_topics,
 # commands can be piped
 my_elicit <- cat_add_data(x,
                           data_source = topic_1,
-                          topic = "topic_1") |>
-  cat_add_data(data_source = topic_2, topic = "topic_2") |>
-  cat_add_data(data_source = topic_3, topic = "topic_3")
+                          topic = "topic_1",
+                          round = 1) |>
+  cat_add_data(data_source = topic_2, topic = "topic_2", round = 1) |>
+  cat_add_data(data_source = topic_3, topic = "topic_3", round = 1)
 #> ℹ Estimates sum to 1. Rescaling to 100.
-#> ✔ Data added to Topic "topic_1" from "data.frame"
+#> ✔ Data added to Topic "topic_1", Round 1 from "data.frame"
 #> ℹ Estimates sum to 1. Rescaling to 100.
-#> ✔ Data added to Topic "topic_2" from "data.frame"
+#> ✔ Data added to Topic "topic_2", Round 1 from "data.frame"
 #> ℹ Estimates sum to 1. Rescaling to 100.
-#> ✔ Data added to Topic "topic_3" from "data.frame"
+#> ✔ Data added to Topic "topic_3", Round 1 from "data.frame"
 my_elicit
 #> 
 #> ── Elicitation ──
@@ -189,23 +225,24 @@ my_elicit
 #> • Options: "option_1", "option_2", "option_3", and "option_4"
 #> • Number of experts: 6
 #> • Topics: "topic_1", "topic_2", and "topic_3"
-#> • Data available for topics "topic_1", "topic_2", and "topic_3"
+#> • Round 1 available for topics "topic_1", "topic_2", and "topic_3"
 
-# Add data for the first and second round from a csv file
+# Add first-round data for the three topics from CSV files
 files <- list.files(path = system.file("extdata", package = "elicitr"),
                     pattern = "topic_",
                     full.names = TRUE)
 my_elicit <- cat_add_data(x,
                           data_source = files[1],
-                          topic = "topic_1") |>
-  cat_add_data(data_source = files[2], topic = "topic_2") |>
-  cat_add_data(data_source = files[3], topic = "topic_3")
+                          topic = "topic_1",
+                          round = 1) |>
+  cat_add_data(data_source = files[2], topic = "topic_2", round = 1) |>
+  cat_add_data(data_source = files[3], topic = "topic_3", round = 1)
 #> ℹ Estimates sum to 1. Rescaling to 100.
-#> ✔ Data added to Topic "topic_1" from "csv file"
+#> ✔ Data added to Topic "topic_1", Round 1 from "csv file"
 #> ℹ Estimates sum to 1. Rescaling to 100.
-#> ✔ Data added to Topic "topic_2" from "csv file"
+#> ✔ Data added to Topic "topic_2", Round 1 from "csv file"
 #> ℹ Estimates sum to 1. Rescaling to 100.
-#> ✔ Data added to Topic "topic_3" from "csv file"
+#> ✔ Data added to Topic "topic_3", Round 1 from "csv file"
 my_elicit
 #> 
 #> ── Elicitation ──
@@ -215,9 +252,9 @@ my_elicit
 #> • Options: "option_1", "option_2", "option_3", and "option_4"
 #> • Number of experts: 6
 #> • Topics: "topic_1", "topic_2", and "topic_3"
-#> • Data available for topics "topic_1", "topic_2", and "topic_3"
+#> • Round 1 available for topics "topic_1", "topic_2", and "topic_3"
 
-# Add data for the first and second round from a xlsx file with three sheets
+# Add data for the three topics from a xlsx file with three sheets
 file <- list.files(path = system.file("extdata", package = "elicitr"),
                    pattern = "topics",
                    full.names = TRUE)
@@ -225,19 +262,19 @@ file <- list.files(path = system.file("extdata", package = "elicitr"),
 my_elicit <- cat_add_data(x,
                           data_source = file,
                           sheet = 1,
-                          topic = "topic_1") |>
+                          topic = "topic_1", round = 1) |>
   cat_add_data(data_source = file,
                sheet = 2,
-               topic = "topic_2") |>
+               topic = "topic_2", round = 1) |>
   cat_add_data(data_source = file,
                sheet = 3,
-               topic = "topic_3")
+               topic = "topic_3", round = 1)
 #> ℹ Estimates sum to 1. Rescaling to 100.
-#> ✔ Data added to Topic "topic_1" from "xlsx file"
+#> ✔ Data added to Topic "topic_1", Round 1 from "xlsx file"
 #> ℹ Estimates sum to 1. Rescaling to 100.
-#> ✔ Data added to Topic "topic_2" from "xlsx file"
+#> ✔ Data added to Topic "topic_2", Round 1 from "xlsx file"
 #> ℹ Estimates sum to 1. Rescaling to 100.
-#> ✔ Data added to Topic "topic_3" from "xlsx file"
+#> ✔ Data added to Topic "topic_3", Round 1 from "xlsx file"
 my_elicit
 #> 
 #> ── Elicitation ──
@@ -247,24 +284,24 @@ my_elicit
 #> • Options: "option_1", "option_2", "option_3", and "option_4"
 #> • Number of experts: 6
 #> • Topics: "topic_1", "topic_2", and "topic_3"
-#> • Data available for topics "topic_1", "topic_2", and "topic_3"
+#> • Round 1 available for topics "topic_1", "topic_2", and "topic_3"
 # Using the sheet name
 my_elicit <- cat_add_data(x,
                           data_source = file,
                           sheet = "Topic 1",
-                          topic = "topic_1") |>
+                          topic = "topic_1", round = 1) |>
   cat_add_data(data_source = file,
                sheet = "Topic 2",
-               topic = "topic_2") |>
+               topic = "topic_2", round = 1) |>
   cat_add_data(data_source = file,
                sheet = "Topic 3",
-               topic = "topic_3")
+               topic = "topic_3", round = 1)
 #> ℹ Estimates sum to 1. Rescaling to 100.
-#> ✔ Data added to Topic "topic_1" from "xlsx file"
+#> ✔ Data added to Topic "topic_1", Round 1 from "xlsx file"
 #> ℹ Estimates sum to 1. Rescaling to 100.
-#> ✔ Data added to Topic "topic_2" from "xlsx file"
+#> ✔ Data added to Topic "topic_2", Round 1 from "xlsx file"
 #> ℹ Estimates sum to 1. Rescaling to 100.
-#> ✔ Data added to Topic "topic_3" from "xlsx file"
+#> ✔ Data added to Topic "topic_3", Round 1 from "xlsx file"
 my_elicit
 #> 
 #> ── Elicitation ──
@@ -274,10 +311,10 @@ my_elicit
 #> • Options: "option_1", "option_2", "option_3", and "option_4"
 #> • Number of experts: 6
 #> • Topics: "topic_1", "topic_2", and "topic_3"
-#> • Data available for topics "topic_1", "topic_2", and "topic_3"
+#> • Round 1 available for topics "topic_1", "topic_2", and "topic_3"
 
 if (FALSE) { # interactive()
-# Add data for the first and second round from Google Sheets
+# Add data for the three topics from Google Sheets
 googlesheets4::gs4_deauth()
 gs <- "18VHeHB89P1s-6banaVoqOP-ggFmQZYx-z_31nMffAb8"
 
@@ -285,26 +322,26 @@ gs <- "18VHeHB89P1s-6banaVoqOP-ggFmQZYx-z_31nMffAb8"
 my_elicit <- cat_add_data(x,
                           data_source = gs,
                           sheet = 1,
-                          topic = "topic_1") |>
+                          topic = "topic_1", round = 1) |>
   cat_add_data(data_source = gs,
                sheet = 2,
-               topic = "topic_2") |>
+               topic = "topic_2", round = 1) |>
   cat_add_data(data_source = gs,
                sheet = 3,
-               topic = "topic_3")
+               topic = "topic_3", round = 1)
 my_elicit
 
 # (You can also do this using the sheet name)
 if (FALSE) { # \dontrun{
 my_elicit <- cat_add_data(x, data_source = gs,
                           sheet = "Topic 1",
-                          topic = "topic_1") |>
+                          topic = "topic_1", round = 1) |>
   cat_add_data(data_source = gs,
                sheet = "Topic 2",
-               topic = "topic_2") |>
+               topic = "topic_2", round = 1) |>
   cat_add_data(data_source = gs,
                sheet = "Topic 3",
-               topic = "topic_3")
+               topic = "topic_3", round = 1)
 my_elicit
 } # }
 }

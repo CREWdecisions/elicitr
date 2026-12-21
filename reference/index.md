@@ -44,7 +44,8 @@ Description of the classes available in the package.
   : The elic_cont class: storing continuous elicitation metadata and
   data
 - [`elic_cat`](https://crewdecisions.github.io/elicitr/reference/elic_cat.md)
-  : The elic_cat class: storing continuous elicitation metadata and data
+  : The elic_cat class: storing categorical elicitation metadata and
+  data
 
 ## Simulated data
 

@@ -47,8 +47,8 @@ plot(
 
 - title:
 
-  character string with the title of the plot. If `NULL`, the title will
-  be the topic name.
+  character string with the title of the plot. If `NULL`, the title
+  shows the topic and round when available.
 
 - ylab:
 
@@ -111,21 +111,21 @@ my_elicit <- cat_start(categories = my_categories,
                        options = my_options,
                        experts = 6,
                        topics = my_topics) |>
-  cat_add_data(data_source = topic_1, topic = "topic_1") |>
-  cat_add_data(data_source = topic_2, topic = "topic_2") |>
-  cat_add_data(data_source = topic_3, topic = "topic_3")
+  cat_add_data(data_source = topic_1, topic = "topic_1", round = 1) |>
+  cat_add_data(data_source = topic_2, topic = "topic_2", round = 1) |>
+  cat_add_data(data_source = topic_3, topic = "topic_3", round = 1)
 #> ✔ <elic_cat> object for "Elicitation" correctly initialised
 #> ℹ Estimates sum to 1. Rescaling to 100.
-#> ✔ Data added to Topic "topic_1" from "data.frame"
+#> ✔ Data added to Topic "topic_1", Round 1 from "data.frame"
 #> ℹ Estimates sum to 1. Rescaling to 100.
-#> ✔ Data added to Topic "topic_2" from "data.frame"
+#> ✔ Data added to Topic "topic_2", Round 1 from "data.frame"
 #> ℹ Estimates sum to 1. Rescaling to 100.
-#> ✔ Data added to Topic "topic_3" from "data.frame"
+#> ✔ Data added to Topic "topic_3", Round 1 from "data.frame"
 
 # Sample data from Topic 1 for all options using the unweighted method
 samp <- cat_sample_data(my_elicit,
                         method = "unweighted",
-                        topic = "topic_1")
+                        topic = "topic_1", round = 1)
 #> ✔ Data sampled successfully using "unweighted" method.
 
 # Plot the sampled data for all options

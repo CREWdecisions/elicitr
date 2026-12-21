@@ -76,7 +76,8 @@ cont_add_data(
   logical, if `TRUE` expert names are anonymised before adding the data
   to the
   [elic_cont](https://crewdecisions.github.io/elicitr/reference/elic_cont.md)
-  object.
+  object. If two rounds of data are added, the anonymise argument must
+  be the same for both rounds.
 
 ## Value
 

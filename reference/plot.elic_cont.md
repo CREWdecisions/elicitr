@@ -157,11 +157,12 @@ The scaled minimum and maximum values are obtained with:
 \\maximum = best\\ guess + (maximum - best\\ guess) \frac{scale\\conf}
 {confidence}\\
 
-For probability variables (`var_types = "p"`), confidence scaling may
-extend the estimated minimum and maximum value below zero or above one.
-To keep the interval within the valid probability range, any scaled
-minimum below zero is set to zero, and any scaled maximum above one is
-set to one. A warning is issued when this adjustment is needed.
+For probability variables (`var_types = "p", "N", "s", "z" or "r"`),
+confidence scaling may extend the estimated minimum and maximum value
+beyond the acceptable interval. To keep the interval within the valid
+probability range, any scaled minimum maximum value breaking the
+expected interval is set to the minimum or maximum value allowed for
+this interval. A warning is issued when this adjustment is needed.
 
 The best estimate and the original responses stored in the elicitation
 object remain unchanged. The adjusted bounds are used to define the
@@ -205,34 +206,38 @@ plot(my_elicit, round = 1, var = "var2")
 # Plot the elicitation data for the first round and the variable var3 (best
 # estimate with min and max errors rescaled to the confidence value)
 plot(my_elicit, round = 1, var = "var3")
-#> Warning: ! Some values have been constrained to be between 0 and 1.
+#> Warning: ! Some probability estimates that were rescaled using `scale_conf` had to be
+#>   constrained between 0 and 1 because rescaling made them bypass these bounds.
 #>   See the scale_conf section in the help page for `elicitr::plot.elic_cont()`
 #>   for more information.
-#> ✔ Rescaled min and max based on confidence estimates
+#> ✔ Rescaled min and max based on confidence estimates for variable "var3".
 
 
 # Add the group mean
 plot(my_elicit, round = 1, var = "var3", group = TRUE)
-#> Warning: ! Some values have been constrained to be between 0 and 1.
+#> Warning: ! Some probability estimates that were rescaled using `scale_conf` had to be
+#>   constrained between 0 and 1 because rescaling made them bypass these bounds.
 #>   See the scale_conf section in the help page for `elicitr::plot.elic_cont()`
 #>   for more information.
-#> ✔ Rescaled min and max based on confidence estimates
+#> ✔ Rescaled min and max based on confidence estimates for variable "var3".
 
 
 # Add the true value
 plot(my_elicit, round = 1, var = "var3",
           truth = list(min = 0.6, max = 0.85, best = 0.75, conf = 100))
-#> Warning: ! Some values have been constrained to be between 0 and 1.
+#> Warning: ! Some probability estimates that were rescaled using `scale_conf` had to be
+#>   constrained between 0 and 1 because rescaling made them bypass these bounds.
 #>   See the scale_conf section in the help page for `elicitr::plot.elic_cont()`
 #>   for more information.
-#> ✔ Rescaled min and max based on confidence estimates
+#> ✔ Rescaled min and max based on confidence estimates for variable "var3".
 
 
 # Overwrite the default theme
 plot(my_elicit, round = 1, var = "var3",
           theme = ggplot2::theme_classic())
-#> Warning: ! Some values have been constrained to be between 0 and 1.
+#> Warning: ! Some probability estimates that were rescaled using `scale_conf` had to be
+#>   constrained between 0 and 1 because rescaling made them bypass these bounds.
 #>   See the scale_conf section in the help page for `elicitr::plot.elic_cont()`
 #>   for more information.
-#> ✔ Rescaled min and max based on confidence estimates
+#> ✔ Rescaled min and max based on confidence estimates for variable "var3".
 ```

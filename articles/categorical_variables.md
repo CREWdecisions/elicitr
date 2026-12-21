@@ -131,17 +131,17 @@ function
 
 my_elicitation <- cat_add_data(my_elicitation,
                                data_source = topic_1,
-                               topic = "topic_1") |>
-  cat_add_data(data_source = topic_2, topic = "topic_2") |>
-  cat_add_data(data_source = topic_3, topic = "topic_3")
+                               topic = "topic_1", round = 1) |>
+  cat_add_data(data_source = topic_2, topic = "topic_2", round = 1) |>
+  cat_add_data(data_source = topic_3, topic = "topic_3", round = 1)
 #> ℹ Estimates sum to 1. Rescaling to 100.
-#> ✔ Data added to Topic "topic_1" from "data.frame"
+#> ✔ Data added to Topic "topic_1", Round 1 from "data.frame"
 #> 
 #> ℹ Estimates sum to 1. Rescaling to 100.
-#> ✔ Data added to Topic "topic_2" from "data.frame"
+#> ✔ Data added to Topic "topic_2", Round 1 from "data.frame"
 #> 
 #> ℹ Estimates sum to 1. Rescaling to 100.
-#> ✔ Data added to Topic "topic_3" from "data.frame"
+#> ✔ Data added to Topic "topic_3", Round 1 from "data.frame"
 ```
 
 As mentioned before, estimates can also sum up to 100.
@@ -153,8 +153,9 @@ topic_1_percent <- dplyr::mutate(topic_1,
 
 my_elicitation <- cat_add_data(my_elicitation,
                                data_source = topic_1_percent,
-                               topic = "topic_1")
-#> ✔ Data added to Topic "topic_1" from "data.frame"
+                               overwrite = TRUE,
+                               topic = "topic_1", round = 1)
+#> ✔ Data added to Topic "topic_1", Round 1 from "data.frame"
 ```
 
 Expert anonymisation is automatic but optional. If expert names are not
@@ -167,9 +168,9 @@ function.
 my_elicitation <- cat_add_data(my_elicitation,
                                data_source = topic_1,
                                topic = "topic_1",
-                               anonymise = FALSE)
+                               anonymise = FALSE, overwrite = TRUE, round = 1)
 #> ℹ Estimates sum to 1. Rescaling to 100.
-#> ✔ Data added to Topic "topic_1" from "data.frame"
+#> ✔ Data added to Topic "topic_1", Round 1 from "data.frame"
 ```
 
 Again, metadata are used to validate the data. If the data is not
@@ -183,11 +184,15 @@ malformed_data <- topic_1
 malformed_data[1, 3] <- "category_6"
 cat_add_data(my_elicitation,
              data_source = malformed_data,
-             topic = "topic_1")
+             overwrite = TRUE,
+             topic = "topic_1", round = 1)
 #> Error in `cat_add_data()`:
 #> ! The column with the name of the categories contains unexpected values:
-#> ✖ The value "category_6" is not valid.
-#> ℹ Check the metadata in the <elic_cat> object.
+#> ✖ The value "category_6" is not included in the metadata.
+#> ℹ Check raw data or modify the <elic_cat> object by setting the `category_6`,
+#>   `category_2`, `category_3`, `category_4`, `category_5`, and `category_1`
+#>   argument to include "category_6" in `elicitr::cat_start()` and load the data
+#>   again.
 ```
 
 ## Get data
@@ -198,7 +203,7 @@ function:
 
 ``` r
 
-cat_get_data(my_elicitation, topic = "topic_1")
+cat_get_data(my_elicitation, topic = "topic_1", round = 1)
 #> # A tibble: 120 × 5
 #>    id              option   category   confidence estimate
 #>    <chr>           <chr>    <chr>           <dbl>    <dbl>
@@ -222,7 +227,7 @@ Data can also be retrieved only for given options:
 
 ``` r
 
-cat_get_data(my_elicitation, topic = "topic_2", option = "option_1")
+cat_get_data(my_elicitation, topic = "topic_2", option = "option_1", round = 1)
 #> # A tibble: 25 × 5
 #>    id      option   category   confidence estimate
 #>    <chr>   <chr>    <chr>           <dbl>    <dbl>
@@ -241,6 +246,62 @@ cat_get_data(my_elicitation, topic = "topic_2", option = "option_1")
 
 Here, the data is anonymised, following what was specified when loading
 the data.
+
+### A second round for one topic
+
+Suppose that after discussion each expert revised the order of the
+category probabilities in their response. Here we construct illustrative
+revised data by reversing the probabilities within each expert and
+option. A second-round file from a workshop has the same five columns as
+the first-round file.
+
+``` r
+
+revised <- topic_1 |>
+  dplyr::group_by(name, option) |>
+  dplyr::mutate(estimate = rev(estimate)) |>
+  dplyr::ungroup()
+
+my_elicitation <- cat_add_data(my_elicitation, revised, topic = "topic_1",
+                               round = 2, anonymise = FALSE)
+#> ℹ Estimates sum to 1. Rescaling to 100.
+#> ✔ Data added to Topic "topic_1", Round 2 from "data.frame"
+cat_get_data(my_elicitation, topic = "topic_1", round = 2, option = "option_1")
+#> # A tibble: 30 × 5
+#>    id                option   category   confidence estimate
+#>    <chr>             <chr>    <chr>           <dbl>    <dbl>
+#>  1 Derek Maclellan   option_1 category_1         66       21
+#>  2 Derek Maclellan   option_1 category_2         66        2
+#>  3 Derek Maclellan   option_1 category_3         66        2
+#>  4 Derek Maclellan   option_1 category_4         66       18
+#>  5 Derek Maclellan   option_1 category_5         66       57
+#>  6 Christopher Felix option_1 category_1         51        9
+#>  7 Christopher Felix option_1 category_2         51       48
+#>  8 Christopher Felix option_1 category_3         51       19
+#>  9 Christopher Felix option_1 category_4         51       10
+#> 10 Christopher Felix option_1 category_5         51       14
+#> # ℹ 20 more rows
+revised_sample <- cat_sample_data(my_elicitation, "weighted", "topic_1",
+                                  round = 2)
+#> ✔ Data sampled successfully using "weighted" method.
+summary(revised_sample, option = "option_1")
+#> $option_1
+#> # A tibble: 5 × 7
+#>   category        Min     Q1 Median  Mean    Q3   Max
+#>   <chr>         <dbl>  <dbl>  <dbl> <dbl> <dbl> <dbl>
+#> 1 category_1 0.0136   0.0886 0.144  0.142 0.190 0.338
+#> 2 category_2 0.00269  0.0482 0.214  0.202 0.287 0.599
+#> 3 category_3 0.000789 0.0481 0.0985 0.131 0.198 0.434
+#> 4 category_4 0        0.0407 0.110  0.113 0.175 0.376
+#> 5 category_5 0.0776   0.232  0.402  0.411 0.581 0.779
+```
+
+Other topics still contain only Round 1. Always specify the round when
+adding, retrieving or sampling responses. If a known expert skips a
+round, their ID and the round’s option/category labels are retained with
+missing estimates and confidence. If the panels cannot be reconciled,
+check the submitted IDs and replace the affected round with
+`overwrite = TRUE`.
 
 ## Data analysis
 
@@ -273,22 +334,22 @@ topic_1 are sampled). Each expert are basically given 100 votes.
 samp <- cat_sample_data(my_elicitation,
                         method = "unweighted",
                         topic = "topic_1",
-                        n_votes = 100)
+                        n_votes = 100, round = 1)
 #> ✔ Data sampled successfully using "unweighted" method.
 samp
 #> # A tibble: 2,400 × 7
 #>    id              option category_1 category_2 category_3 category_4 category_5
 #>    <chr>           <chr>       <dbl>      <dbl>      <dbl>      <dbl>      <dbl>
-#>  1 Derek Maclellan optio…      0.577      0.168     0.0185   0.0317        0.205
-#>  2 Derek Maclellan optio…      0.669      0.143     0.0110   0.00777       0.169
-#>  3 Derek Maclellan optio…      0.618      0.149     0.0147   0.0427        0.176
-#>  4 Derek Maclellan optio…      0.623      0.131     0.0606   0.0123        0.173
-#>  5 Derek Maclellan optio…      0.585      0.187     0.0101   0.0161        0.202
-#>  6 Derek Maclellan optio…      0.635      0.165     0.0123   0.0128        0.175
-#>  7 Derek Maclellan optio…      0.501      0.138     0.0342   0.00630       0.321
-#>  8 Derek Maclellan optio…      0.550      0.194     0.0160   0.000700      0.239
-#>  9 Derek Maclellan optio…      0.607      0.210     0.0184   0.0269        0.137
-#> 10 Derek Maclellan optio…      0.522      0.192     0.0180   0.0158        0.252
+#>  1 Derek Maclellan optio…      0.538      0.199    0.00914    0.0167       0.236
+#>  2 Derek Maclellan optio…      0.511      0.153    0.0127     0.0747       0.248
+#>  3 Derek Maclellan optio…      0.499      0.164    0.0218     0.0226       0.293
+#>  4 Derek Maclellan optio…      0.561      0.236    0.0173     0.0283       0.158
+#>  5 Derek Maclellan optio…      0.561      0.224    0.0134     0.0107       0.191
+#>  6 Derek Maclellan optio…      0.602      0.176    0.0249     0.00346      0.194
+#>  7 Derek Maclellan optio…      0.571      0.239    0.0153     0.0239       0.151
+#>  8 Derek Maclellan optio…      0.531      0.177    0.0361     0.0265       0.229
+#>  9 Derek Maclellan optio…      0.577      0.197    0.00831    0.0281       0.190
+#> 10 Derek Maclellan optio…      0.536      0.221    0.0195     0.0160       0.208
 #> # ℹ 2,390 more rows
 ```
 
@@ -299,24 +360,24 @@ vote based on their self-expressed confidence level.
 ``` r
 
 samp <- cat_sample_data(my_elicitation,
-                        method = "unweighted",
+                        method = "weighted",
                         topic = "topic_1",
-                        n_votes = 100)
-#> ✔ Data sampled successfully using "unweighted" method.
+                        n_votes = 100, round = 1)
+#> ✔ Data sampled successfully using "weighted" method.
 samp
 #> # A tibble: 2,400 × 7
 #>    id              option category_1 category_2 category_3 category_4 category_5
 #>    <chr>           <chr>       <dbl>      <dbl>      <dbl>      <dbl>      <dbl>
-#>  1 Derek Maclellan optio…      0.505      0.172    0.0176     0.0164       0.289
-#>  2 Derek Maclellan optio…      0.640      0.135    0.0113     0.00628      0.207
-#>  3 Derek Maclellan optio…      0.655      0.144    0.0164     0.00411      0.181
-#>  4 Derek Maclellan optio…      0.563      0.121    0.0205     0.0145       0.280
-#>  5 Derek Maclellan optio…      0.536      0.155    0.0158     0.0293       0.264
-#>  6 Derek Maclellan optio…      0.506      0.224    0.0320     0.0100       0.228
-#>  7 Derek Maclellan optio…      0.597      0.148    0.0326     0.0167       0.205
-#>  8 Derek Maclellan optio…      0.660      0.140    0.0403     0.0102       0.149
-#>  9 Derek Maclellan optio…      0.608      0.175    0.00576    0.00514      0.206
-#> 10 Derek Maclellan optio…      0.602      0.158    0.0505     0.00933      0.180
+#>  1 Derek Maclellan optio…      0.519      0.218    0.0267     0.0170       0.220
+#>  2 Derek Maclellan optio…      0.665      0.131    0.0310     0.0190       0.154
+#>  3 Derek Maclellan optio…      0.621      0.152    0.0236     0.00460      0.199
+#>  4 Derek Maclellan optio…      0.518      0.189    0.00792    0.0141       0.271
+#>  5 Derek Maclellan optio…      0.575      0.190    0.00243    0.0124       0.220
+#>  6 Derek Maclellan optio…      0.628      0.137    0.0222     0.00452      0.208
+#>  7 Derek Maclellan optio…      0.530      0.200    0.0145     0.0288       0.227
+#>  8 Derek Maclellan optio…      0.552      0.190    0.00653    0.0114       0.240
+#>  9 Derek Maclellan optio…      0.577      0.256    0.0215     0.0124       0.133
+#> 10 Derek Maclellan optio…      0.582      0.169    0.0171     0.0152       0.217
 #> # ℹ 2,390 more rows
 ```
 
@@ -330,22 +391,22 @@ methods). Here we sample 100 values for each expert in each option:
 samp <- cat_sample_data(my_elicitation,
                         method = "unweighted",
                         topic = "topic_1",
-                        n_votes = 100)
+                        n_votes = 100, round = 1)
 #> ✔ Data sampled successfully using "unweighted" method.
 samp
 #> # A tibble: 2,400 × 7
 #>    id              option category_1 category_2 category_3 category_4 category_5
 #>    <chr>           <chr>       <dbl>      <dbl>      <dbl>      <dbl>      <dbl>
-#>  1 Derek Maclellan optio…      0.519      0.219    0.0300     0.0311       0.201
-#>  2 Derek Maclellan optio…      0.571      0.224    0.00499    0.00483      0.195
-#>  3 Derek Maclellan optio…      0.630      0.153    0.00314    0.00676      0.207
-#>  4 Derek Maclellan optio…      0.606      0.145    0.0284     0.00263      0.219
-#>  5 Derek Maclellan optio…      0.416      0.190    0.0166     0.00607      0.371
-#>  6 Derek Maclellan optio…      0.700      0.111    0.00748    0.0586       0.123
-#>  7 Derek Maclellan optio…      0.523      0.160    0.00945    0.0188       0.289
-#>  8 Derek Maclellan optio…      0.536      0.221    0.00753    0.00250      0.233
-#>  9 Derek Maclellan optio…      0.583      0.144    0.0142     0.0295       0.230
-#> 10 Derek Maclellan optio…      0.577      0.191    0.00220    0.0160       0.214
+#>  1 Derek Maclellan optio…      0.538      0.139     0.0568    0.0133       0.253
+#>  2 Derek Maclellan optio…      0.592      0.195     0.0142    0.00687      0.191
+#>  3 Derek Maclellan optio…      0.578      0.150     0.0117    0.0413       0.219
+#>  4 Derek Maclellan optio…      0.544      0.256     0.0115    0.0210       0.167
+#>  5 Derek Maclellan optio…      0.516      0.177     0.0136    0.00434      0.289
+#>  6 Derek Maclellan optio…      0.601      0.181     0.0249    0.0258       0.167
+#>  7 Derek Maclellan optio…      0.564      0.143     0.0379    0.00130      0.253
+#>  8 Derek Maclellan optio…      0.579      0.200     0.0188    0.0488       0.153
+#>  9 Derek Maclellan optio…      0.647      0.156     0.0102    0.0181       0.169
+#> 10 Derek Maclellan optio…      0.594      0.141     0.0228    0.0761       0.166
 #> # ℹ 2,390 more rows
 ```
 
@@ -356,13 +417,13 @@ Sampled data can be summarised for any option:
 summary(samp, option = "option_1")
 #> $option_1
 #> # A tibble: 5 × 7
-#>   category        Min     Q1 Median  Mean    Q3   Max
-#>   <chr>         <dbl>  <dbl>  <dbl> <dbl> <dbl> <dbl>
-#> 1 category_1 0.0517   0.172   0.380 0.384 0.561 0.788
-#> 2 category_2 0        0.0561  0.116 0.120 0.183 0.356
-#> 3 category_3 0.000408 0.0458  0.102 0.127 0.184 0.399
-#> 4 category_4 0.00250  0.0524  0.240 0.222 0.305 0.590
-#> 5 category_5 0.0165   0.0897  0.149 0.148 0.199 0.371
+#>   category       Min     Q1 Median  Mean    Q3   Max
+#>   <chr>        <dbl>  <dbl>  <dbl> <dbl> <dbl> <dbl>
+#> 1 category_1 0.0586  0.182   0.381 0.386 0.578 0.767
+#> 2 category_2 0       0.0570  0.117 0.119 0.178 0.311
+#> 3 category_3 0.00182 0.0467  0.101 0.129 0.188 0.446
+#> 4 category_4 0.00130 0.0475  0.237 0.221 0.316 0.584
+#> 5 category_5 0.0168  0.0887  0.146 0.145 0.195 0.328
 ```
 
 And plotted as violin plot:

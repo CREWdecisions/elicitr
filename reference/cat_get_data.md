@@ -9,7 +9,7 @@ object.
 ## Usage
 
 ``` r
-cat_get_data(x, topic, ..., option = "all")
+cat_get_data(x, topic, round, ..., option = "all")
 ```
 
 ## Arguments
@@ -23,6 +23,10 @@ cat_get_data(x, topic, ..., option = "all")
 
   character string that indicates the mechanism to which the data
   belongs.
+
+- round:
+
+  An integer, 1 or 2, selecting the round within this topic.
 
 - ...:
 
@@ -38,6 +42,12 @@ cat_get_data(x, topic, ..., option = "all")
 
 A [`tibble`](https://tibble.tidyverse.org/reference/tibble.html) with
 the extracted data.
+
+## Details
+
+Options are selected from the requested topic and round. A known expert
+absent from that round has missing confidence and estimates for all its
+options.
 
 ## See also
 
@@ -64,19 +74,19 @@ my_elicit <- cat_start(topics = my_topics,
                        options = my_options,
                        categories = my_categories,
                        experts = 6) |>
-  cat_add_data(data_source = topic_1, topic = "topic_1") |>
-  cat_add_data(data_source = topic_2, topic = "topic_2") |>
-  cat_add_data(data_source = topic_3, topic = "topic_3")
+  cat_add_data(data_source = topic_1, topic = "topic_1", round = 1) |>
+  cat_add_data(data_source = topic_2, topic = "topic_2", round = 1) |>
+  cat_add_data(data_source = topic_3, topic = "topic_3", round = 1)
 #> ✔ <elic_cat> object for "Elicitation" correctly initialised
 #> ℹ Estimates sum to 1. Rescaling to 100.
-#> ✔ Data added to Topic "topic_1" from "data.frame"
+#> ✔ Data added to Topic "topic_1", Round 1 from "data.frame"
 #> ℹ Estimates sum to 1. Rescaling to 100.
-#> ✔ Data added to Topic "topic_2" from "data.frame"
+#> ✔ Data added to Topic "topic_2", Round 1 from "data.frame"
 #> ℹ Estimates sum to 1. Rescaling to 100.
-#> ✔ Data added to Topic "topic_3" from "data.frame"
+#> ✔ Data added to Topic "topic_3", Round 1 from "data.frame"
 
 # Get all data from Topic 1
-cat_get_data(my_elicit, topic = "topic_1")
+cat_get_data(my_elicit, topic = "topic_1", round = 1)
 #> # A tibble: 120 × 5
 #>    id      option   category   confidence estimate
 #>    <chr>   <chr>    <chr>           <dbl>    <dbl>
@@ -94,7 +104,7 @@ cat_get_data(my_elicit, topic = "topic_1")
 
 # Get data by option name----
 # Get data for option_1 from Topic 2
-cat_get_data(my_elicit, topic = "topic_2", option = "option_1")
+cat_get_data(my_elicit, topic = "topic_2", option = "option_1", round = 1)
 #> # A tibble: 25 × 5
 #>    id      option   category   confidence estimate
 #>    <chr>   <chr>    <chr>           <dbl>    <dbl>
@@ -113,7 +123,7 @@ cat_get_data(my_elicit, topic = "topic_2", option = "option_1")
 # Get data for option_1 and option_3 from Topic 3
 cat_get_data(my_elicit,
              topic = "topic_3",
-             option = c("option_1", "option_3"))
+             option = c("option_1", "option_3"), round = 1)
 #> # A tibble: 60 × 5
 #>    id      option   category   confidence estimate
 #>    <chr>   <chr>    <chr>           <dbl>    <dbl>

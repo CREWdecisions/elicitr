@@ -62,6 +62,14 @@ binding metadata related to the elicitation process. These metadata are
 used by other functions to validate the correctness of the provided
 data.
 
+## Details
+
+Each topic can have one or two elicitation rounds. Select the round when
+calling
+[`cat_add_data()`](https://crewdecisions.github.io/elicitr/reference/cat_add_data.md)
+or
+[`cat_sample_data()`](https://crewdecisions.github.io/elicitr/reference/cat_sample_data.md).
+
 ## Experts
 
 The expert parameter is a number indicating the maximum number of

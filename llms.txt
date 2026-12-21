@@ -50,8 +50,9 @@ library(elicitr)
 
 ### Elicitation of continuous variables
 
-Create the metadata object that will be able to hold the continuous data
-based on the elicitation design:
+Create the elic_cont object holding the metadata. Later, that object
+will be able to hold continuous data and check whether the data fits
+expectations based on the elicitation design described in the metadata:
 
 ``` r
 
@@ -72,9 +73,9 @@ my_elic_cont
 #> • Number of rounds: 0
 ```
 
-Load the continuous data into the metadata object (round_1 and round_2
-data are provided as example datasets in the package). This is how your
-data should look like before they are added to the metadata:
+Load the continuous data into the elic object (round_1 and round_2 data
+are provided as example datasets in the package). This is how your data
+should look like before they are added to the metadata:
 
 ``` r
 
@@ -103,8 +104,12 @@ round_2
 #> # ℹ 1 more variable: var3_conf <int>
 ```
 
-Load the data into the metadata object: Data can also be imported from a
-GoogleSheet. See the function documentation for more details.
+Load the data into the elic_cont object: Data can also be imported from
+a GoogleSheet. See the function documentation for more details.
+
+As proposed in the IDEA protocol, a continuous elicitation can hold two
+elicitation rounds.  
+Load and sample the revised judgements as follows:
 
 ``` r
 
@@ -127,7 +132,7 @@ my_elic_cont
 #> • Number of rounds: 2
 ```
 
-View the data stored in the elicitation object:
+View the data stored in the elic_cont object:
 
 ``` r
 
@@ -210,8 +215,8 @@ summary(samp_cont)
 #>   Var      Min     Q1 Median   Mean     Q3    Max
 #>   <chr>  <dbl>  <dbl>  <dbl>  <dbl>  <dbl>  <dbl>
 #> 1 var1  -4     -2     -1     -1      1      1    
-#> 2 var2  11.1   14.5   16.3   16.3   18.3   22.6  
-#> 3 var3   0.464  0.670  0.714  0.713  0.758  0.878
+#> 2 var2  11.0   14.5   16.3   16.3   18.3   22.7  
+#> 3 var3   0.477  0.671  0.715  0.714  0.760  0.866
 ```
 
 And plotted as violin plots:
@@ -247,9 +252,11 @@ experts.](reference/figures/README-sample-plot-density-group-1.png)
 
 ### Elicitation of categorical variables
 
-Create the metadata object that will be able to hold the categorical
-data based on the elicitation design: Categories correspond to impact
-levels and options to islands in Vernet, M. et al. (2024).
+Create the elic_cat object holding the metadata. Later, that object will
+be able to hold categorical data and check whether the data fits
+expectations based on the elicitation design described in the metadata:
+Categories correspond to impact levels and options to islands in Vernet,
+M. et al. (2024).
 
 ``` r
 
@@ -280,7 +287,7 @@ my_elic_cat
 #> • Data available for 0 topics
 ```
 
-Load the categorical data into the metadata object (topic_1, topic_2 and
+Load the categorical data into the elic_cat object (topic_1, topic_2 and
 topic_3 data are provided as example datasets in the package):  
 Here is an example of data correctly formatted for an elicitation with
 two options and five categories (only one expert is shown):
@@ -304,21 +311,24 @@ expert 1     option 2     category 5            35          0.66
 
 my_elic_cat <- cat_add_data(my_elic_cat,
                             data_source = topic_1,
-                            topic = "Mechanism1")
+                            topic = "Mechanism1",
+                            round = 1)
 #> ℹ Estimates sum to 1. Rescaling to 100.
-#> ✔ Data added to Topic "Mechanism1" from "data.frame"
+#> ✔ Data added to Topic "Mechanism1", Round 1 from "data.frame"
 
 my_elic_cat <- cat_add_data(my_elic_cat,
                             data_source = topic_2,
-                            topic = "Mechanism2")
+                            topic = "Mechanism2",
+                            round = 1)
 #> ℹ Estimates sum to 1. Rescaling to 100.
-#> ✔ Data added to Topic "Mechanism2" from "data.frame"
+#> ✔ Data added to Topic "Mechanism2", Round 1 from "data.frame"
 
 my_elic_cat <- cat_add_data(my_elic_cat,
                             data_source = topic_3,
-                            topic = "Mechanism3")
+                            topic = "Mechanism3",
+                            round = 1)
 #> ℹ Estimates sum to 1. Rescaling to 100.
-#> ✔ Data added to Topic "Mechanism3" from "data.frame"
+#> ✔ Data added to Topic "Mechanism3", Round 1 from "data.frame"
 
 my_elic_cat
 #> 
@@ -329,15 +339,35 @@ my_elic_cat
 #> • Options: "option_1", "option_2", "option_3", and "option_4"
 #> • Number of experts: 6
 #> • Topics: "Mechanism1", "Mechanism2", and "Mechanism3"
-#> • Data available for topics "Mechanism1", "Mechanism2", and "Mechanism3"
+#> • Round 1 available for topics "Mechanism1", "Mechanism2", and "Mechanism3"
 ```
+
+As proposed in the IDEA protocol, each topic can hold two elicitation
+rounds.  
+Load and sample the revised judgements as follows:
+
+``` r
+
+my_elic_cat <- cat_add_data(my_elic_cat, 
+                            revised_responses,
+                            topic = "Mechanism1",
+                            round = 2)
+cat_sample_data(my_elic_cat,
+                method = "weighted",
+                topic = "Mechanism1",
+                round = 2)
+```
+
+Specify `round = 1` even for a single-round elicitation. Use
+`overwrite = TRUE` to replace a previously loaded round.
 
 View the data stored in the elicitation object:
 
 ``` r
 
 cat_get_data(my_elic_cat,
-             topic = "Mechanism1")
+             topic = "Mechanism1",
+             round = 1)
 #> # A tibble: 120 × 5
 #>    id      option   category   confidence estimate
 #>    <chr>   <chr>    <chr>           <dbl>    <dbl>
@@ -361,42 +391,44 @@ weighted method:
 
 samp_cat_unweighted <- cat_sample_data(my_elic_cat,
                             topic = "Mechanism1",
-                            method = "unweighted")
+                            method = "unweighted",
+                            round = 1)
 #> ✔ Data sampled successfully using "unweighted" method.
 samp_cat_unweighted
 #> # A tibble: 2,400 × 7
 #>    id      option   category_1 category_2 category_3 category_4 category_5
 #>    <chr>   <chr>         <dbl>      <dbl>      <dbl>      <dbl>      <dbl>
-#>  1 5ac97e0 option_1      0.546      0.183    0.0233      0.0368      0.211
-#>  2 5ac97e0 option_1      0.668      0.137    0.0115      0.0177      0.166
-#>  3 5ac97e0 option_1      0.595      0.160    0.0298      0.0102      0.205
-#>  4 5ac97e0 option_1      0.503      0.277    0.00271     0.0124      0.205
-#>  5 5ac97e0 option_1      0.573      0.197    0.0110      0.0210      0.198
-#>  6 5ac97e0 option_1      0.491      0.214    0.0304      0.0619      0.202
-#>  7 5ac97e0 option_1      0.578      0.186    0.0104      0.0281      0.198
-#>  8 5ac97e0 option_1      0.590      0.164    0.0257      0.0100      0.210
-#>  9 5ac97e0 option_1      0.634      0.142    0.0244      0.0413      0.159
-#> 10 5ac97e0 option_1      0.591      0.213    0.0258      0.0222      0.147
+#>  1 5ac97e0 option_1      0.638      0.155    0.0213     0.0152       0.171
+#>  2 5ac97e0 option_1      0.586      0.225    0.00780    0.0220       0.159
+#>  3 5ac97e0 option_1      0.507      0.182    0.0175     0.0115       0.281
+#>  4 5ac97e0 option_1      0.601      0.150    0.0174     0.0323       0.199
+#>  5 5ac97e0 option_1      0.569      0.170    0.0166     0.0166       0.228
+#>  6 5ac97e0 option_1      0.509      0.231    0.0114     0.0352       0.213
+#>  7 5ac97e0 option_1      0.567      0.163    0.0281     0.00613      0.235
+#>  8 5ac97e0 option_1      0.545      0.228    0.0288     0.0190       0.179
+#>  9 5ac97e0 option_1      0.564      0.174    0.0324     0.0320       0.198
+#> 10 5ac97e0 option_1      0.583      0.175    0.0127     0.0100       0.219
 #> # ℹ 2,390 more rows
 
 samp_cat_weighted <- cat_sample_data(my_elic_cat,
                             topic = "Mechanism3",
-                            method = "weighted")
+                            method = "weighted",
+                            round = 1)
 #> ✔ Data sampled successfully using "weighted" method.
 samp_cat_weighted
 #> # A tibble: 1,800 × 7
 #>    id      option   category_1 category_2 category_3 category_4 category_5
 #>    <chr>   <chr>         <dbl>      <dbl>      <dbl>      <dbl>      <dbl>
-#>  1 5ac97e0 option_1     0.146       0.453      0.148    0.0617       0.191
-#>  2 5ac97e0 option_1     0.156       0.517      0.116    0.0188       0.192
-#>  3 5ac97e0 option_1     0.0678      0.622      0.105    0.00280      0.202
-#>  4 5ac97e0 option_1     0.177       0.548      0.122    0.0102       0.144
-#>  5 5ac97e0 option_1     0.0936      0.555      0.185    0.0295       0.137
-#>  6 5ac97e0 option_1     0.109       0.457      0.282    0.0176       0.134
-#>  7 5ac97e0 option_1     0.122       0.534      0.164    0.0193       0.161
-#>  8 5ac97e0 option_1     0.0991      0.595      0.131    0.00436      0.171
-#>  9 5ac97e0 option_1     0.149       0.446      0.179    0.00863      0.217
-#> 10 5ac97e0 option_1     0.0935      0.579      0.140    0.0478       0.139
+#>  1 5ac97e0 option_1     0.0965      0.540      0.156    0.0143       0.193
+#>  2 5ac97e0 option_1     0.147       0.491      0.129    0.0180       0.215
+#>  3 5ac97e0 option_1     0.170       0.445      0.128    0.00177      0.255
+#>  4 5ac97e0 option_1     0.0878      0.630      0.107    0.00239      0.172
+#>  5 5ac97e0 option_1     0.106       0.454      0.156    0.0314       0.252
+#>  6 5ac97e0 option_1     0.0973      0.473      0.196    0.0364       0.197
+#>  7 5ac97e0 option_1     0.149       0.449      0.229    0.00301      0.170
+#>  8 5ac97e0 option_1     0.105       0.542      0.150    0.0330       0.170
+#>  9 5ac97e0 option_1     0.0782      0.551      0.200    0.0201       0.150
+#> 10 5ac97e0 option_1     0.188       0.434      0.149    0.0277       0.201
 #> # ℹ 1,790 more rows
 ```
 
@@ -404,16 +436,17 @@ And the sample summarised:
 
 ``` r
 
-summary(samp_cat_unweighted, option = "option_2")
+summary(samp_cat_unweighted,
+        option = "option_2")
 #> $option_2
 #> # A tibble: 5 × 7
-#>   category       Min      Q1 Median   Mean     Q3   Max
-#>   <chr>        <dbl>   <dbl>  <dbl>  <dbl>  <dbl> <dbl>
-#> 1 category_1 0.00142 0.0270  0.0537 0.0637 0.0841 0.218
-#> 2 category_2 0.00585 0.0683  0.154  0.183  0.246  0.572
-#> 3 category_3 0.0216  0.0918  0.132  0.196  0.273  0.623
-#> 4 category_4 0       0.00691 0.104  0.196  0.413  0.651
-#> 5 category_5 0.0398  0.255   0.330  0.362  0.434  0.812
+#>   category        Min      Q1 Median   Mean     Q3   Max
+#>   <chr>         <dbl>   <dbl>  <dbl>  <dbl>  <dbl> <dbl>
+#> 1 category_1 0.000997 0.0285  0.0560 0.0655 0.0911 0.253
+#> 2 category_2 0.00194  0.0650  0.141  0.185  0.244  0.622
+#> 3 category_3 0.0131   0.0875  0.132  0.194  0.286  0.588
+#> 4 category_4 0        0.00783 0.101  0.195  0.414  0.660
+#> 5 category_5 0.0346   0.249   0.327  0.360  0.428  0.808
 ```
 
 And plotted as violin plots:
@@ -421,7 +454,7 @@ And plotted as violin plots:
 ``` r
 
 plot(samp_cat_unweighted,
-     title = "Sampled data for Mechanism1")
+     title = "Sampled data for Mechanism 1")
 ```
 
 ![Density plot of the sampled data for variable
@@ -481,7 +514,8 @@ Description of the classes available in the package.
   : The elic_cont class: storing continuous elicitation metadata and
   data
 - [`elic_cat`](https://crewdecisions.github.io/elicitr/reference/elic_cat.md)
-  : The elic_cat class: storing continuous elicitation metadata and data
+  : The elic_cat class: storing categorical elicitation metadata and
+  data
 
 ## Simulated data
 

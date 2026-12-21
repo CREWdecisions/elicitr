@@ -258,7 +258,7 @@ the constrained to the \[0, 1\] interval:
 ``` r
 
 plot(my_elicitation, round = 2, var = "var3")
-#> ✔ Rescaled min and max based on confidence estimates
+#> ✔ Rescaled min and max based on confidence estimates for variable "var3".
 ```
 
 ![Estimates of variable 3 collected with a four points elicitation
