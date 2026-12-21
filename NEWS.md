@@ -1,5 +1,3 @@
-# elicitr 2.0.0
-
 # elicitr 1.0.0
 
 * Categorical topics support two rounds with per-topic expert matching. The add, 
