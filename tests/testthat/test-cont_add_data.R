@@ -686,3 +686,26 @@ test_that("All experts absent from Round 2 receive missing estimates", {
   expect_identical(data1, expected_y)
   expect_identical(data2, expected_z)
 })
+
+test_that("Anonymisation across continuous rounds", {
+  x <- cont_start(var_names = c("var1", "var2", "var3"),
+                  var_types = "ZNp",
+                  elic_types = "134",
+                  experts = 6,
+                  verbose = FALSE)
+  x <- cont_add_data(x, round_1, round = 1, anonymise = FALSE, verbose = FALSE)
+  expect_false(attr(x[["data"]], "anonymise"))
+  expect_snapshot(cont_add_data(x, round_2, round = 2), error = TRUE)
+  out <- cont_add_data(x, round_2, round = 2, anonymise = FALSE,
+                       verbose = FALSE)
+  expect_false(attr(out[["data"]], "anonymise"))
+  expect_snapshot(cont_add_data(out, round_2, round = 2, anonymise = FALSE),
+                  error = TRUE)
+  y <- round_2
+  y$var1_best[1] <- 12
+  out <- cont_add_data(out, y, round = 2, anonymise = FALSE,
+                       overwrite = TRUE, verbose = FALSE)
+  expect_identical(cont_get_data(out, round = 1), cont_get_data(x, round = 1))
+  second <- cont_get_data(out, round = 2)
+  expect_equal(second$var1_best[second$id == y$name[1]], 12)
+})
