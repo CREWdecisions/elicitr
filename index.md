@@ -10,12 +10,12 @@ on two formal elicitation methods:
 - Elicitation of continuous variables  
   Adapted from Hemming, V. et al. (2018). A practical guide to
   structured expert elicitation using the IDEA protocol. Methods in
-  Ecology and Evolution, 9(1), 169–180.  
+  Ecology and Evolution, 9(1), 169–180.
   <https://doi.org/10.1111/2041-210X.12857>
 - Elicitation of categorical data  
   Adapted from Vernet, M. et al. (2024). Assessing invasion risks using
   EICAT-based expert elicitation: application to a conservation
-  translocation. Biological Invasions, 26(8), 2707–2721.  
+  translocation. Biological Invasions, 26(8), 2707–2721.
   <https://doi.org/10.1007/s10530-024-03341-2>
 
 ## Installation
@@ -159,7 +159,7 @@ plot(my_elic_cont, round = 1, var = "var2")
 ![](reference/figures/README-plot-raw-data-1.png)
 
 When the elicitation process is part of a workshop and is used for
-demonstration, it can be useful to show a truth argument on the plot.
+demonstration, it can be useful to show a truth argumenton the plot.
 This argument can be added as a list of estimates.
 
 ``` r
@@ -215,8 +215,8 @@ summary(samp_cont)
 #>   Var      Min     Q1 Median   Mean     Q3    Max
 #>   <chr>  <dbl>  <dbl>  <dbl>  <dbl>  <dbl>  <dbl>
 #> 1 var1  -4     -2     -1     -1      1      1    
-#> 2 var2  11.1   14.4   16.3   16.3   18.4   22.6  
-#> 3 var3   0.485  0.671  0.718  0.716  0.763  0.875
+#> 2 var2  11.0   14.5   16.3   16.3   18.3   22.7  
+#> 3 var3   0.477  0.671  0.715  0.714  0.760  0.866
 ```
 
 And plotted as violin plots:
@@ -254,8 +254,7 @@ experts.](reference/figures/README-sample-plot-density-group-1.png)
 
 Create the elic_cat object holding the metadata. Later, that object will
 be able to hold categorical data and check whether the data fits
-expectations based on the elicitation design described in the
-metadata:  
+expectations based on the elicitation design described in the metadata:
 Categories correspond to impact levels and options to islands in Vernet,
 M. et al. (2024).
 
@@ -353,9 +352,14 @@ my_elic_cat <- cat_add_data(my_elic_cat,
                             revised_responses,
                             topic = "Mechanism1",
                             round = 2)
+cat_sample_data(my_elic_cat,
+                method = "weighted",
+                topic = "Mechanism1",
+                round = 2)
 ```
 
-Use `overwrite = TRUE` to replace a previously loaded round.
+Specify `round = 1` even for a single-round elicitation. Use
+`overwrite = TRUE` to replace a previously loaded round.
 
 View the data stored in the elicitation object:
 
@@ -394,16 +398,16 @@ samp_cat_unweighted
 #> # A tibble: 2,400 × 7
 #>    id      option   category_1 category_2 category_3 category_4 category_5
 #>    <chr>   <chr>         <dbl>      <dbl>      <dbl>      <dbl>      <dbl>
-#>  1 5ac97e0 option_1      0.563     0.181    0.0564      0.0272       0.172
-#>  2 5ac97e0 option_1      0.566     0.222    0.0287      0.0188       0.164
-#>  3 5ac97e0 option_1      0.607     0.0854   0.00223     0.0293       0.277
-#>  4 5ac97e0 option_1      0.566     0.155    0.0520      0.0121       0.215
-#>  5 5ac97e0 option_1      0.479     0.191    0.0105      0.0363       0.284
-#>  6 5ac97e0 option_1      0.607     0.121    0.0378      0.0387       0.195
-#>  7 5ac97e0 option_1      0.646     0.133    0.00968     0.0123       0.198
-#>  8 5ac97e0 option_1      0.621     0.164    0.000527    0.0258       0.188
-#>  9 5ac97e0 option_1      0.492     0.156    0.0140      0.0392       0.299
-#> 10 5ac97e0 option_1      0.513     0.189    0.0384      0.00825      0.251
+#>  1 5ac97e0 option_1      0.638      0.155    0.0213     0.0152       0.171
+#>  2 5ac97e0 option_1      0.586      0.225    0.00780    0.0220       0.159
+#>  3 5ac97e0 option_1      0.507      0.182    0.0175     0.0115       0.281
+#>  4 5ac97e0 option_1      0.601      0.150    0.0174     0.0323       0.199
+#>  5 5ac97e0 option_1      0.569      0.170    0.0166     0.0166       0.228
+#>  6 5ac97e0 option_1      0.509      0.231    0.0114     0.0352       0.213
+#>  7 5ac97e0 option_1      0.567      0.163    0.0281     0.00613      0.235
+#>  8 5ac97e0 option_1      0.545      0.228    0.0288     0.0190       0.179
+#>  9 5ac97e0 option_1      0.564      0.174    0.0324     0.0320       0.198
+#> 10 5ac97e0 option_1      0.583      0.175    0.0127     0.0100       0.219
 #> # ℹ 2,390 more rows
 
 samp_cat_weighted <- cat_sample_data(my_elic_cat,
@@ -415,16 +419,16 @@ samp_cat_weighted
 #> # A tibble: 1,800 × 7
 #>    id      option   category_1 category_2 category_3 category_4 category_5
 #>    <chr>   <chr>         <dbl>      <dbl>      <dbl>      <dbl>      <dbl>
-#>  1 5ac97e0 option_1     0.148       0.545     0.0921    0.0261       0.189
-#>  2 5ac97e0 option_1     0.0913      0.601     0.142     0.00923      0.157
-#>  3 5ac97e0 option_1     0.195       0.509     0.115     0.0304       0.151
-#>  4 5ac97e0 option_1     0.153       0.529     0.168     0.00557      0.144
-#>  5 5ac97e0 option_1     0.0669      0.591     0.125     0.0201       0.197
-#>  6 5ac97e0 option_1     0.137       0.481     0.192     0.0206       0.171
-#>  7 5ac97e0 option_1     0.0837      0.464     0.172     0.0160       0.264
-#>  8 5ac97e0 option_1     0.119       0.399     0.215     0.0137       0.253
-#>  9 5ac97e0 option_1     0.129       0.445     0.145     0.0354       0.245
-#> 10 5ac97e0 option_1     0.107       0.545     0.160     0.0167       0.170
+#>  1 5ac97e0 option_1     0.0965      0.540      0.156    0.0143       0.193
+#>  2 5ac97e0 option_1     0.147       0.491      0.129    0.0180       0.215
+#>  3 5ac97e0 option_1     0.170       0.445      0.128    0.00177      0.255
+#>  4 5ac97e0 option_1     0.0878      0.630      0.107    0.00239      0.172
+#>  5 5ac97e0 option_1     0.106       0.454      0.156    0.0314       0.252
+#>  6 5ac97e0 option_1     0.0973      0.473      0.196    0.0364       0.197
+#>  7 5ac97e0 option_1     0.149       0.449      0.229    0.00301      0.170
+#>  8 5ac97e0 option_1     0.105       0.542      0.150    0.0330       0.170
+#>  9 5ac97e0 option_1     0.0782      0.551      0.200    0.0201       0.150
+#> 10 5ac97e0 option_1     0.188       0.434      0.149    0.0277       0.201
 #> # ℹ 1,790 more rows
 ```
 
@@ -438,11 +442,11 @@ summary(samp_cat_unweighted,
 #> # A tibble: 5 × 7
 #>   category        Min      Q1 Median   Mean     Q3   Max
 #>   <chr>         <dbl>   <dbl>  <dbl>  <dbl>  <dbl> <dbl>
-#> 1 category_1 0.000751 0.0283  0.0558 0.0649 0.0915 0.245
-#> 2 category_2 0.00716  0.0656  0.145  0.183  0.244  0.613
-#> 3 category_3 0.0189   0.0897  0.130  0.192  0.279  0.630
-#> 4 category_4 0        0.00961 0.0984 0.197  0.426  0.666
-#> 5 category_5 0.0318   0.252   0.330  0.363  0.441  0.788
+#> 1 category_1 0.000997 0.0285  0.0560 0.0655 0.0911 0.253
+#> 2 category_2 0.00194  0.0650  0.141  0.185  0.244  0.622
+#> 3 category_3 0.0131   0.0875  0.132  0.194  0.286  0.588
+#> 4 category_4 0        0.00783 0.101  0.195  0.414  0.660
+#> 5 category_5 0.0346   0.249   0.327  0.360  0.428  0.808
 ```
 
 And plotted as violin plots:
@@ -450,22 +454,16 @@ And plotted as violin plots:
 ``` r
 
 plot(samp_cat_unweighted,
-     title = "Sampled data for Mechanism 1, unweighted")
+     title = "Sampled data for Mechanism 1")
 ```
 
-![Violin plot of the sampled categorical data for Mechanism
-1](reference/figures/README-sample-plot-categorical-data-violin-1.png)
+![Density plot of the sampled data for variable
+3.](reference/figures/README-sample-plot-categorical-data-violin-1.png)
 
 ## Similar packages
 
-- {shelf} : Oakley, J. et al. (2024). Package “SHELF” Tools to Support
-  the Sheffield Elicitation Framework.  
+- {shelf} : Oakley, J. (2024). Package “SHELF” Tools to Support the
+  Sheffield Elicitation Framework.
   <https://doi.org/10.32614/CRAN.package.SHELF>
-
-- {prefR} : Lepird, J. et al. (2022). Package “prefeR” R Package for
-  Pairwise Preference Elicitation.  
-  <https://doi.org/10.32614/CRAN.package.prefeR>
-
-- {aggreCAT} : Gould, E. et al. (2023). Package “aggreCAT”:An R Package
-  for Mathematically Aggregating Expert Judgments.  
-  <https://doi.org/10.1371/journal.pone.0256919>
+- {prefR} : Lepird, J. (2022). Package “prefeR” R Package for Pairwise
+  Preference Elicitation. <https://doi.org/10.32614/CRAN.package.prefeR>
