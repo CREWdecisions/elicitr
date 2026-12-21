@@ -707,5 +707,5 @@ test_that("Anonymisation across continuous rounds", {
                        overwrite = TRUE, verbose = FALSE)
   expect_identical(cont_get_data(out, round = 1), cont_get_data(x, round = 1))
   second <- cont_get_data(out, round = 2)
-  expect_equal(second$var1_best[second$id == y$name[1]], 12)
+  expect_identical(as.double(second$var1_best[second$id == y$name[1]]), 12)
 })
