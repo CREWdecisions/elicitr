@@ -32,7 +32,8 @@ get_est <- function(data, v, n_experts, var_type,
                                    verbose,
                                    var_type = var_type,
                                    elic_type,
-                                   scale_conf)
+                                   scale_conf,
+                                   var = v)
 
     estimates <- dplyr::select(data,
                                2:4)

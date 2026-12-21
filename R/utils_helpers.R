@@ -312,6 +312,7 @@ check_resc_na <- function(data, idx, var_type = var_type) {
 #' @param var_type the variable type
 #' @param elic_type character string with the elicitation type.
 #' @param scale_conf numeric, the scale factor for the confidence interval.
+#' @param var character string with the variable name.
 #'
 #' @returns a logical indicating if rescaling is needed.
 #' @noRd
@@ -322,7 +323,8 @@ constrain_rescale_data <- function(data,
                                    verbose,
                                    var_type = var_type,
                                    elic_type,
-                                   scale_conf) {
+                                   scale_conf,
+                                   var) {
   if (elic_type == "4p") {
     # Rescale min and max
     data <- rescale_data(data, scale_conf)
@@ -381,7 +383,7 @@ constrain_rescale_data <- function(data,
 
     if (verbose) {
       cli::cli_alert_success("Rescaled min and max based on confidence \\
-                              estimates")
+                              estimates for variable {.val {var}}.")
     }
   }
 

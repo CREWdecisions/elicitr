@@ -177,7 +177,8 @@ plot.elic_cont <- function(x,
                                  verbose,
                                  var_type = var_type,
                                  elic_type,
-                                 scale_conf)
+                                 scale_conf,
+                                 var = var)
 
   if (elic_type %in% c("3p", "4p") && group) {
     data[["min"]][data[["id"]] == "Group"] <- mean(data[["min"]][idx],
