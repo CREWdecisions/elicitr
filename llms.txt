@@ -215,8 +215,8 @@ summary(samp_cont)
 #>   Var      Min     Q1 Median   Mean     Q3    Max
 #>   <chr>  <dbl>  <dbl>  <dbl>  <dbl>  <dbl>  <dbl>
 #> 1 var1  -4     -2     -1     -1      1      1    
-#> 2 var2  11.0   14.5   16.3   16.3   18.3   22.7  
-#> 3 var3   0.477  0.671  0.715  0.714  0.760  0.866
+#> 2 var2  11.0   14.4   16.3   16.3   18.4   22.7  
+#> 3 var3   0.487  0.673  0.717  0.716  0.762  0.875
 ```
 
 And plotted as violin plots:
@@ -398,16 +398,16 @@ samp_cat_unweighted
 #> # A tibble: 2,400 × 7
 #>    id      option   category_1 category_2 category_3 category_4 category_5
 #>    <chr>   <chr>         <dbl>      <dbl>      <dbl>      <dbl>      <dbl>
-#>  1 5ac97e0 option_1      0.638      0.155    0.0213     0.0152       0.171
-#>  2 5ac97e0 option_1      0.586      0.225    0.00780    0.0220       0.159
-#>  3 5ac97e0 option_1      0.507      0.182    0.0175     0.0115       0.281
-#>  4 5ac97e0 option_1      0.601      0.150    0.0174     0.0323       0.199
-#>  5 5ac97e0 option_1      0.569      0.170    0.0166     0.0166       0.228
-#>  6 5ac97e0 option_1      0.509      0.231    0.0114     0.0352       0.213
-#>  7 5ac97e0 option_1      0.567      0.163    0.0281     0.00613      0.235
-#>  8 5ac97e0 option_1      0.545      0.228    0.0288     0.0190       0.179
-#>  9 5ac97e0 option_1      0.564      0.174    0.0324     0.0320       0.198
-#> 10 5ac97e0 option_1      0.583      0.175    0.0127     0.0100       0.219
+#>  1 5ac97e0 option_1      0.492      0.173    0.0466     0.0197       0.269
+#>  2 5ac97e0 option_1      0.540      0.193    0.0131     0.0286       0.224
+#>  3 5ac97e0 option_1      0.603      0.140    0.00669    0.00554      0.245
+#>  4 5ac97e0 option_1      0.668      0.133    0.0125     0.0161       0.170
+#>  5 5ac97e0 option_1      0.520      0.195    0.0582     0.0186       0.209
+#>  6 5ac97e0 option_1      0.559      0.159    0.00691    0.0280       0.247
+#>  7 5ac97e0 option_1      0.530      0.254    0.00534    0.0177       0.193
+#>  8 5ac97e0 option_1      0.465      0.264    0.00514    0.00157      0.264
+#>  9 5ac97e0 option_1      0.554      0.151    0.0279     0.0381       0.229
+#> 10 5ac97e0 option_1      0.618      0.142    0.0308     0.0267       0.183
 #> # ℹ 2,390 more rows
 
 samp_cat_weighted <- cat_sample_data(my_elic_cat,
@@ -419,16 +419,16 @@ samp_cat_weighted
 #> # A tibble: 1,800 × 7
 #>    id      option   category_1 category_2 category_3 category_4 category_5
 #>    <chr>   <chr>         <dbl>      <dbl>      <dbl>      <dbl>      <dbl>
-#>  1 5ac97e0 option_1     0.0965      0.540      0.156    0.0143       0.193
-#>  2 5ac97e0 option_1     0.147       0.491      0.129    0.0180       0.215
-#>  3 5ac97e0 option_1     0.170       0.445      0.128    0.00177      0.255
-#>  4 5ac97e0 option_1     0.0878      0.630      0.107    0.00239      0.172
-#>  5 5ac97e0 option_1     0.106       0.454      0.156    0.0314       0.252
-#>  6 5ac97e0 option_1     0.0973      0.473      0.196    0.0364       0.197
-#>  7 5ac97e0 option_1     0.149       0.449      0.229    0.00301      0.170
-#>  8 5ac97e0 option_1     0.105       0.542      0.150    0.0330       0.170
-#>  9 5ac97e0 option_1     0.0782      0.551      0.200    0.0201       0.150
-#> 10 5ac97e0 option_1     0.188       0.434      0.149    0.0277       0.201
+#>  1 5ac97e0 option_1     0.126       0.466      0.183    0.0178       0.207
+#>  2 5ac97e0 option_1     0.0827      0.467      0.231    0.0113       0.208
+#>  3 5ac97e0 option_1     0.0782      0.467      0.258    0.00319      0.194
+#>  4 5ac97e0 option_1     0.131       0.456      0.177    0.0266       0.209
+#>  5 5ac97e0 option_1     0.133       0.518      0.134    0.0484       0.168
+#>  6 5ac97e0 option_1     0.165       0.511      0.191    0.00712      0.125
+#>  7 5ac97e0 option_1     0.127       0.487      0.153    0.0103       0.222
+#>  8 5ac97e0 option_1     0.137       0.409      0.204    0.0341       0.215
+#>  9 5ac97e0 option_1     0.0977      0.443      0.217    0.0142       0.228
+#> 10 5ac97e0 option_1     0.146       0.494      0.192    0.0221       0.146
 #> # ℹ 1,790 more rows
 ```
 
@@ -440,13 +440,13 @@ summary(samp_cat_unweighted,
         option = "option_2")
 #> $option_2
 #> # A tibble: 5 × 7
-#>   category        Min      Q1 Median   Mean     Q3   Max
-#>   <chr>         <dbl>   <dbl>  <dbl>  <dbl>  <dbl> <dbl>
-#> 1 category_1 0.000997 0.0285  0.0560 0.0655 0.0911 0.253
-#> 2 category_2 0.00194  0.0650  0.141  0.185  0.244  0.622
-#> 3 category_3 0.0131   0.0875  0.132  0.194  0.286  0.588
-#> 4 category_4 0        0.00783 0.101  0.195  0.414  0.660
-#> 5 category_5 0.0346   0.249   0.327  0.360  0.428  0.808
+#>   category         Min      Q1 Median   Mean     Q3   Max
+#>   <chr>          <dbl>   <dbl>  <dbl>  <dbl>  <dbl> <dbl>
+#> 1 category_1 0.0000459 0.0300  0.0559 0.0673 0.0914 0.231
+#> 2 category_2 0.00575   0.0643  0.141  0.183  0.246  0.574
+#> 3 category_3 0.0135    0.0920  0.127  0.193  0.280  0.573
+#> 4 category_4 0         0.00605 0.107  0.193  0.413  0.626
+#> 5 category_5 0.0347    0.256   0.334  0.363  0.440  0.803
 ```
 
 And plotted as violin plots:
@@ -457,8 +457,8 @@ plot(samp_cat_unweighted,
      title = "Sampled data for Mechanism 1")
 ```
 
-![Density plot of the sampled data for variable
-3.](reference/figures/README-sample-plot-categorical-data-violin-1.png)
+![Violin plot of the sampled categorical data for Mechanism
+1.](reference/figures/README-sample-plot-categorical-data-violin-1.png)
 
 ## Similar packages
 
