@@ -23,13 +23,21 @@ knitr::opts_chunk$set(
 
 ## Description
 
-elicitr is an R package used to standardise, visualise and aggregate data from expert elicitation.\
-The package is in active development and will implement functions based on two formal elicitation methods:
+elicitr is an R package used to standardise, visualise and aggregate data from
+expert elicitation.\
+The package is in active development and will implement functions based on two
+formal elicitation methods:
 
 * Elicitation of continuous variables\
-  Adapted from Hemming, V. et al. (2018). A practical guide to structured expert elicitation using the IDEA protocol. Methods in Ecology and Evolution, 9(1), 169–180. https://doi.org/10.1111/2041-210X.12857
+  Adapted from Hemming, V. et al. (2018). A practical guide to structured expert
+  elicitation using the IDEA protocol. Methods in Ecology and Evolution, 9(1),
+  169–180. \
+  https://doi.org/10.1111/2041-210X.12857
 * Elicitation of categorical data\
-  Adapted from Vernet, M. et al. (2024). Assessing invasion risks using EICAT-based expert elicitation: application to a conservation translocation. Biological Invasions, 26(8), 2707–2721. https://doi.org/10.1007/s10530-024-03341-2
+  Adapted from Vernet, M. et al. (2024). Assessing invasion risks using
+  EICAT-based expert elicitation: application to a conservation translocation.
+  Biological Invasions, 26(8), 2707–2721. \
+  https://doi.org/10.1007/s10530-024-03341-2
 
 ## Installation
 
@@ -43,8 +51,13 @@ install.packages("elicitr",
 
 ## How elicitr works
 
-Just as one creates a form to collect estimates in an elicitation process, with elicitr one creates an object to store metadata information. This allows to check whether experts have given their answers in the expected way.\
-All the functions in the elicitr package start with two prefixes: `cont` and `cat`. This design choice is intended to enhance functions discovery. `cont` functions are used for the elicitation of continuous variables while `cat` functions for the elicitation of categorical variables.
+Just as one creates a form to collect estimates in an elicitation process,
+with elicitr one creates an object to store metadata information. This
+allows to check whether experts have given their answers in the expected way.\
+All the functions in the elicitr package start with two prefixes: `cont` and
+`cat`. This design choice is intended to enhance functions discovery. `cont`
+functions are used for the elicitation of continuous variables while `cat`
+functions for the elicitation of categorical variables.
 
 ## Getting started
 
@@ -54,7 +67,9 @@ library(elicitr)
 
 ### Elicitation of continuous variables
 
-Create the elic_cont object holding the metadata. Later, that object will be able to hold continuous data and check whether the data fits expectations based on the elicitation design described in the metadata:
+Create the elic_cont object holding the metadata. Later, that object will be
+able to hold continuous data and check whether the data fits expectations based
+on the elicitation design described in the metadata:
 
 ```{r load-data}
 my_elic_cont <- cont_start(var_names = c("var1", "var2", "var3"),
@@ -76,9 +91,11 @@ round_2
 ```
 
 Load the data into the elic_cont object:
-Data can also be imported from a GoogleSheet. See the function documentation for more details.
+Data can also be imported from a GoogleSheet. See the function documentation
+for more details.
 
-As proposed in the IDEA protocol, a continuous elicitation can hold two elicitation rounds. \
+As proposed in the IDEA protocol, a continuous elicitation can hold two
+elicitation rounds. \
 Load and sample the revised judgements as follows:
 
 ```{r add data to the metadata object}
@@ -103,7 +120,9 @@ Plot raw data for variable 2 in round 1:
 plot(my_elic_cont, round = 1, var = "var2")
 ```
 
-When the elicitation process is part of a workshop and is used for demonstration, it can be useful to show a truth argumenton the plot. This argument can be added as a list of estimates.
+When the elicitation process is part of a workshop and is used for
+demonstration, it can be useful to show a truth argument on the plot. This
+argument can be added as a list of estimates.
 
 ```{r plot-truth}
 plot(my_elic_cont, round = 1, var = "var2",
@@ -159,8 +178,11 @@ plot(samp_cont, var = "var3", type = "density",
 
 ### Elicitation of categorical variables
 
-Create the elic_cat object holding the metadata. Later, that object will be able to hold categorical data and check whether the data fits expectations based on the elicitation design described in the metadata:
-Categories correspond to impact levels and options to islands in Vernet, M. et al. (2024).
+Create the elic_cat object holding the metadata. Later, that object will be able
+to hold categorical data and check whether the data fits expectations based on 
+the elicitation design described in the metadata: \
+Categories correspond to impact levels and options to islands in Vernet,
+M. et al. (2024).
 
 ```{r load-cat-data}
 my_elic_cat <- cat_start(topics = c("Mechanism1",
@@ -181,8 +203,10 @@ my_elic_cat
 ```
 
 Load the categorical data into the elic_cat object
-(topic_1, topic_2 and topic_3 data are provided as example datasets in the package): \
-Here is an example of data correctly formatted for an elicitation with two options and five categories (only one expert is shown):
+(topic_1, topic_2 and topic_3 data are provided as example datasets in the 
+package): \
+Here is an example of data correctly formatted for an elicitation with two 
+options and five categories (only one expert is shown):
 
 ```
 name         option       category      confidence      estimate

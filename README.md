@@ -24,12 +24,12 @@ on two formal elicitation methods:
 - Elicitation of continuous variables  
   Adapted from Hemming, V. et al. (2018). A practical guide to
   structured expert elicitation using the IDEA protocol. Methods in
-  Ecology and Evolution, 9(1), 169–180.
+  Ecology and Evolution, 9(1), 169–180.  
   <https://doi.org/10.1111/2041-210X.12857>
 - Elicitation of categorical data  
   Adapted from Vernet, M. et al. (2024). Assessing invasion risks using
   EICAT-based expert elicitation: application to a conservation
-  translocation. Biological Invasions, 26(8), 2707–2721.
+  translocation. Biological Invasions, 26(8), 2707–2721.  
   <https://doi.org/10.1007/s10530-024-03341-2>
 
 ## Installation
@@ -166,7 +166,7 @@ plot(my_elic_cont, round = 1, var = "var2")
 <img src="man/figures/README-plot-raw-data-1.png" alt="" width="40%" />
 
 When the elicitation process is part of a workshop and is used for
-demonstration, it can be useful to show a truth argumenton the plot.
+demonstration, it can be useful to show a truth argument on the plot.
 This argument can be added as a list of estimates.
 
 ``` r
@@ -218,8 +218,8 @@ summary(samp_cont)
 #>   Var      Min     Q1 Median   Mean     Q3    Max
 #>   <chr>  <dbl>  <dbl>  <dbl>  <dbl>  <dbl>  <dbl>
 #> 1 var1  -4     -2     -1     -1      1      1    
-#> 2 var2  11.0   14.5   16.3   16.3   18.4   22.6  
-#> 3 var3   0.498  0.673  0.717  0.716  0.762  0.870
+#> 2 var2  11.1   14.4   16.3   16.3   18.4   22.6  
+#> 3 var3   0.485  0.671  0.718  0.716  0.763  0.875
 ```
 
 And plotted as violin plots:
@@ -251,7 +251,8 @@ plot(samp_cont, var = "var3", type = "density",
 
 Create the elic_cat object holding the metadata. Later, that object will
 be able to hold categorical data and check whether the data fits
-expectations based on the elicitation design described in the metadata:
+expectations based on the elicitation design described in the
+metadata:  
 Categories correspond to impact levels and options to islands in Vernet,
 M. et al. (2024).
 
@@ -383,16 +384,16 @@ samp_cat_unweighted
 #> # A tibble: 2,400 × 7
 #>    id      option   category_1 category_2 category_3 category_4 category_5
 #>    <chr>   <chr>         <dbl>      <dbl>      <dbl>      <dbl>      <dbl>
-#>  1 5ac97e0 option_1      0.538      0.249    0.0194     0.00443      0.189
-#>  2 5ac97e0 option_1      0.598      0.210    0.0112     0.0173       0.164
-#>  3 5ac97e0 option_1      0.454      0.171    0.0252     0.0135       0.337
-#>  4 5ac97e0 option_1      0.590      0.202    0.0238     0.0233       0.162
-#>  5 5ac97e0 option_1      0.594      0.145    0.0327     0.0217       0.207
-#>  6 5ac97e0 option_1      0.537      0.222    0.0427     0.0328       0.166
-#>  7 5ac97e0 option_1      0.651      0.192    0.0163     0.0175       0.123
-#>  8 5ac97e0 option_1      0.658      0.134    0.00681    0.0163       0.185
-#>  9 5ac97e0 option_1      0.524      0.196    0.0218     0.00792      0.250
-#> 10 5ac97e0 option_1      0.655      0.161    0.0129     0.0144       0.157
+#>  1 5ac97e0 option_1      0.563     0.181    0.0564      0.0272       0.172
+#>  2 5ac97e0 option_1      0.566     0.222    0.0287      0.0188       0.164
+#>  3 5ac97e0 option_1      0.607     0.0854   0.00223     0.0293       0.277
+#>  4 5ac97e0 option_1      0.566     0.155    0.0520      0.0121       0.215
+#>  5 5ac97e0 option_1      0.479     0.191    0.0105      0.0363       0.284
+#>  6 5ac97e0 option_1      0.607     0.121    0.0378      0.0387       0.195
+#>  7 5ac97e0 option_1      0.646     0.133    0.00968     0.0123       0.198
+#>  8 5ac97e0 option_1      0.621     0.164    0.000527    0.0258       0.188
+#>  9 5ac97e0 option_1      0.492     0.156    0.0140      0.0392       0.299
+#> 10 5ac97e0 option_1      0.513     0.189    0.0384      0.00825      0.251
 #> # ℹ 2,390 more rows
 
 samp_cat_weighted <- cat_sample_data(my_elic_cat,
@@ -404,16 +405,16 @@ samp_cat_weighted
 #> # A tibble: 1,800 × 7
 #>    id      option   category_1 category_2 category_3 category_4 category_5
 #>    <chr>   <chr>         <dbl>      <dbl>      <dbl>      <dbl>      <dbl>
-#>  1 5ac97e0 option_1     0.107       0.462      0.157    0.0723       0.202
-#>  2 5ac97e0 option_1     0.103       0.499      0.157    0.0174       0.224
-#>  3 5ac97e0 option_1     0.138       0.450      0.168    0.0114       0.232
-#>  4 5ac97e0 option_1     0.0864      0.492      0.193    0.0225       0.206
-#>  5 5ac97e0 option_1     0.0791      0.508      0.204    0.0292       0.179
-#>  6 5ac97e0 option_1     0.0966      0.476      0.137    0.0199       0.271
-#>  7 5ac97e0 option_1     0.0536      0.536      0.196    0.0176       0.198
-#>  8 5ac97e0 option_1     0.111       0.519      0.186    0.0123       0.172
-#>  9 5ac97e0 option_1     0.132       0.444      0.227    0.00728      0.190
-#> 10 5ac97e0 option_1     0.0589      0.583      0.185    0.0217       0.151
+#>  1 5ac97e0 option_1     0.148       0.545     0.0921    0.0261       0.189
+#>  2 5ac97e0 option_1     0.0913      0.601     0.142     0.00923      0.157
+#>  3 5ac97e0 option_1     0.195       0.509     0.115     0.0304       0.151
+#>  4 5ac97e0 option_1     0.153       0.529     0.168     0.00557      0.144
+#>  5 5ac97e0 option_1     0.0669      0.591     0.125     0.0201       0.197
+#>  6 5ac97e0 option_1     0.137       0.481     0.192     0.0206       0.171
+#>  7 5ac97e0 option_1     0.0837      0.464     0.172     0.0160       0.264
+#>  8 5ac97e0 option_1     0.119       0.399     0.215     0.0137       0.253
+#>  9 5ac97e0 option_1     0.129       0.445     0.145     0.0354       0.245
+#> 10 5ac97e0 option_1     0.107       0.545     0.160     0.0167       0.170
 #> # ℹ 1,790 more rows
 ```
 
@@ -424,13 +425,13 @@ summary(samp_cat_unweighted,
         option = "option_2")
 #> $option_2
 #> # A tibble: 5 × 7
-#>   category       Min      Q1 Median   Mean     Q3   Max
-#>   <chr>        <dbl>   <dbl>  <dbl>  <dbl>  <dbl> <dbl>
-#> 1 category_1 0.00202 0.0277  0.0552 0.0655 0.0902 0.253
-#> 2 category_2 0.00583 0.0648  0.147  0.182  0.252  0.547
-#> 3 category_3 0.0214  0.0895  0.131  0.194  0.284  0.562
-#> 4 category_4 0       0.00662 0.0976 0.195  0.406  0.678
-#> 5 category_5 0.0318  0.255   0.333  0.363  0.447  0.802
+#>   category        Min      Q1 Median   Mean     Q3   Max
+#>   <chr>         <dbl>   <dbl>  <dbl>  <dbl>  <dbl> <dbl>
+#> 1 category_1 0.000751 0.0283  0.0558 0.0649 0.0915 0.245
+#> 2 category_2 0.00716  0.0656  0.145  0.183  0.244  0.613
+#> 3 category_3 0.0189   0.0897  0.130  0.192  0.279  0.630
+#> 4 category_4 0        0.00961 0.0984 0.197  0.426  0.666
+#> 5 category_5 0.0318   0.252   0.330  0.363  0.441  0.788
 ```
 
 And plotted as violin plots:
