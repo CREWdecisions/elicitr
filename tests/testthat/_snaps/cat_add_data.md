@@ -524,7 +524,7 @@
     Condition
       Warning:
       The dataset in "Round 2" has 1 <id> not present in "Round 1". <id> added to "Round 1" with "NA" values but could be typo in the raw data.
-      i Check the expert IDs in the raw data.
+      i Check raw data and if you want to update the dataset in "Round 2" use `elicitr::cat_add_data()` with `overwrite = TRUE`.
 
 ---
 

@@ -342,8 +342,8 @@ test_that("Sampling checks the bounds of the first expert", {
                   experts = 6, verbose = FALSE)
   x <- cont_add_data(x, y, round = 1, verbose = FALSE)
   p <- plot(x, round = 1, var = "var1", verbose = FALSE)
-  expect_equal(p[["data"]][["min"]][1], 0)
-  expect_equal(p[["data"]][["max"]][1], 10)
+  expect_identical(p[["data"]][["min"]][1], 0)
+  expect_identical(p[["data"]][["max"]][1], 10)
 
   # Use the same draws to compare the bounds used for sampling and plotting
   estimates <- p[["data"]][c("min", "max", "best")]
@@ -352,5 +352,5 @@ test_that("Sampling checks the bounds of the first expert", {
   set.seed(123)
   out <- cont_sample_data(x, round = 1, var = "var1", n_votes = 20,
                           verbose = FALSE)
-  expect_equal(out$value[1:20], expected)
+  expect_identical(out$value[1:20], expected)
 })

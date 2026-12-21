@@ -460,9 +460,9 @@ test_that("Four point estimates are rescaled only once", {
   min <- best - (best - data[["var3_min"]]) * 90 / conf
   max <- best + (data[["var3_max"]] - best) * 90 / conf
 
-  expect_equal(p[["data"]][["min"]], pmax(0, pmin(1, min)))
-  expect_equal(p[["data"]][["max"]], pmax(0, pmin(1, max)))
-  expect_equal(p[["data"]][["best"]], best)
+  expect_identical(p[["data"]][["min"]], pmax(0, pmin(1, min)))
+  expect_identical(p[["data"]][["max"]], pmax(0, pmin(1, max)))
+  expect_identical(p[["data"]][["best"]], best)
 })
 
 test_that("Missing estimates do not affect the bounds of other experts", {
@@ -512,7 +512,7 @@ test_that("Unrestricted estimates can extend on both sides of zero", {
                     experts = 2, verbose = FALSE)
     x <- cont_add_data(x, y, round = 1, verbose = FALSE)
     p <- plot(x, round = 1, var = "var4", verbose = FALSE)
-    expect_equal(p[["data"]][["min"]], c(-4, -8))
-    expect_equal(p[["data"]][["max"]], c(4, 8))
+    expect_identical(p[["data"]][["min"]], c(-4, -8))
+    expect_identical(p[["data"]][["max"]], c(4, 8))
   }
 })

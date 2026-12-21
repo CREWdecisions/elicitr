@@ -11,7 +11,7 @@ test_that("Errors", {
   # When the whole data is NA
   # One option
   option <- which(obj[["data"]][["topic_1"]][["round_1"]][["option"]] ==
-                     "option_1")
+                    "option_1")
   obj[["data"]][["topic_1"]][["round_1"]][option, 4:5] <- NA
   samp <- cat_sample_data(obj, method = "unweighted", topic = "topic_1",
                           round = 1,
@@ -179,7 +179,7 @@ test_that("With NA", {
 
   # with one option being fully NA
   option <- which(obj[["data"]][["topic_1"]][["round_1"]][["option"]] ==
-                     "option_1")
+                    "option_1")
   obj[["data"]][["topic_1"]][["round_1"]][option, 4:5] <- NA
   samp <- cat_sample_data(obj, method = "unweighted", topic = "topic_1",
                           round = 1, verbose = FALSE)

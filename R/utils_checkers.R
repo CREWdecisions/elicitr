@@ -68,11 +68,11 @@ check_empty_obj <- function(x,
 
   if (!is.null(topic) && is.null(x[["data"]][[topic]][[round_topic]])) {
 
-      print_error <- TRUE
+    print_error <- TRUE
 
   } else if (is.null(topic) && is.null(x[["data"]][[round_topic]])) {
 
-      print_error <- TRUE
+    print_error <- TRUE
 
   }
 
