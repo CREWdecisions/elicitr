@@ -25,10 +25,12 @@ check_names_categories_options <- function(x, data, type) {
 
     if (length(names) > n) {
 
-      text <- "The number of unique names is greater than the expected number \\
-               of experts:"
-      error <- "There are {.val {length(names)}} unique names but they should \\
-                be no more than {.val {n}}."
+      text <- "The number of experts is wrong."
+      error <- "There are {.val {length(names)}} experts in the dataset but \\
+                the metadata expects no more than {.val {n}}."
+      info <- "Check raw data or modify the {.cls elic_cat} object by \\
+               setting the number of experts to {.val {length(names)}} in \\
+               {.fn elicitr::cat_start} and load the data again."
     }
 
   } else if (type == "categories") {
@@ -40,7 +42,12 @@ check_names_categories_options <- function(x, data, type) {
 
       text <- "The column with the name of the categories contains unexpected \\
                values:"
-      error <- "The value{?s} {.val {diff}} {?is/are} not valid."
+      error <- "The value{?s} {.val {diff}} {?is/are} not included in the \\
+                metadata."
+      info <- "Check raw data or modify the {.cls elic_cat} object by \\
+               setting the {.arg {categories}} argument to include \\
+               {.val {diff}} in {.fn elicitr::cat_start} and load the data \\
+               again."
     }
 
   } else if (type == "options") {
@@ -52,14 +59,16 @@ check_names_categories_options <- function(x, data, type) {
 
       text <- "The column with the name of the options contains unexpected \\
                values:"
-      error <- "The value{?s} {.val {diff}} {?is/are} not valid."
+      error <- "The value{?s} {.val {diff}} {?is/are} not included in the \\
+                metadata."
+      info <- "Check raw data or modify the {.cls elic_cat} object by \\
+               setting the {.arg {options}} argument to include \\
+               {.val {diff}} in {.fn elicitr::cat_start} and load the data \\
+               again."
     }
   }
 
   if (nzchar(error, keepNA = TRUE)) {
-
-    info <- "Check the metadata in the {.cls elic_cat} object."
-
     cli::cli_abort(c(text,
                      "x" = error,
                      "i" = info),
