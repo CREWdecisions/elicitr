@@ -4,11 +4,12 @@ test_that("Errors", {
   x <- cont_start(var_names = c("var1", "var2", "var3"),
                   var_types = "ZNp",
                   elic_types = "134",
-                  experts = 6)
+                  experts = 6,
+                  verbose = FALSE)
   expect_snapshot(plot(x, round = 1, var = "var1"),
                   error = TRUE)
   # When x is an empty elic_cont object (round 2)
-  x <- cont_add_data(x, data_source = round_1, round = 1)
+  x <- cont_add_data(x, data_source = round_1, round = 1, verbose = FALSE)
   expect_snapshot(plot(x, round = 2, var = "var1"),
                   error = TRUE)
   # When round is not 1 or 2
@@ -73,7 +74,7 @@ test_that("Errors", {
 test_that("Warnings", {
   obj <- create_cont_obj()
   # When rescaled values are not within the limits
-  expect_snapshot(p <- plot(obj, round = 1, var = "var3", verbose = FALSE))
+  expect_snapshot(p <- plot(obj, round = 1, var = "var3"))
 })
 
 test_that("Info", {
@@ -445,7 +446,7 @@ test_that("NAs are discarded correctly", {
   obj <- create_cont_obj()
   obj[["data"]][["round_1"]][1, c("var3_min", "var3_max",
                                   "var3_best", "var3_conf")] <- NA
-  expect_snapshot(p <- plot(obj, round = 1, var = "var3", verbose = FALSE))
+  expect_snapshot(p <- plot(obj, round = 1, var = "var3"))
 })
 
 test_that("Four point estimates are rescaled only once", {
@@ -466,14 +467,16 @@ test_that("Four point estimates are rescaled only once", {
 
 test_that("Missing estimates do not affect the bounds of other experts", {
   # Only the last expert needs to be constrained
-  y <- tibble::tibble(id = c("A", "B", "C"), min = c(0.4, 0.3, 0.1),
-                      max = c(0.6, 0.7, 0.9), best = rep(0.5, 3),
+  y <- tibble::tibble(id = c("A", "B", "C"),
+                      min = c(0.4, 0.3, 0.1),
+                      max = c(0.6, 0.7, 0.9),
+                      best = rep(0.5, 3),
                       conf = c(80, 80, 60))
-  x <- cont_start(var_names = "var1", var_types = "p", elic_types = "4",
+  x <- cont_start(var_names = "var4", var_types = "p", elic_types = "4",
                   experts = 3, verbose = FALSE)
   x <- cont_add_data(x, y, round = 1, verbose = FALSE)
   x[["data"]][["round_1"]][2, 2:5] <- NA
-  expect_snapshot(p <- plot(x, round = 1, var = "var1"))
+  expect_snapshot(p <- plot(x, round = 1, var = "var4"))
   expect_equal(p[["data"]][["min"]], c(0.375, NA, 0))
   expect_equal(p[["data"]][["max"]], c(0.625, NA, 1))
 })
@@ -481,10 +484,10 @@ test_that("Missing estimates do not affect the bounds of other experts", {
 test_that("Bounds of positive and negative estimates after rescaling", {
   y <- tibble::tibble(id = c("A", "B"), min = c(0, 4), max = c(9, 6),
                       best = c(6, 5), conf = c(60, 80))
-  x <- cont_start(var_names = "var1", var_types = "N", elic_types = "4",
+  x <- cont_start(var_names = "var4", var_types = "N", elic_types = "4",
                   experts = 2, verbose = FALSE)
   x <- cont_add_data(x, y, round = 1, verbose = FALSE)
-  expect_snapshot(p <- plot(x, round = 1, var = "var1"))
+  expect_snapshot(p <- plot(x, round = 1, var = "var4"))
   expect_equal(p[["data"]][["min"]], c(0, 3.75))
   expect_equal(p[["data"]][["max"]], c(11, 6.25))
 
@@ -492,10 +495,10 @@ test_that("Bounds of positive and negative estimates after rescaling", {
   y$max <- c(-1, -4)
   y$best <- c(-5, -5)
   for (type in c("z", "r")) {
-    x <- cont_start(var_names = "var1", var_types = type, elic_types = "4",
+    x <- cont_start(var_names = "var4", var_types = type, elic_types = "4",
                     experts = 2, verbose = FALSE)
     x <- cont_add_data(x, y, round = 1, verbose = FALSE)
-    expect_snapshot(p <- plot(x, round = 1, var = "var1"))
+    expect_snapshot(p <- plot(x, round = 1, var = "var4"))
     expect_equal(p[["data"]][["max"]], c(0, -3.75))
     expect_equal(p[["data"]][["min"]][2], -6.25)
   }
@@ -505,10 +508,10 @@ test_that("Unrestricted estimates can extend on both sides of zero", {
   y <- tibble::tibble(id = c("A", "B"), min = c(-3, -6), max = c(3, 6),
                       best = c(0, 0), conf = c(75, 75))
   for (type in c("R", "Z")) {
-    x <- cont_start(var_names = "var1", var_types = type, elic_types = "4",
+    x <- cont_start(var_names = "var4", var_types = type, elic_types = "4",
                     experts = 2, verbose = FALSE)
     x <- cont_add_data(x, y, round = 1, verbose = FALSE)
-    p <- plot(x, round = 1, var = "var1", verbose = FALSE)
+    p <- plot(x, round = 1, var = "var4", verbose = FALSE)
     expect_equal(p[["data"]][["min"]], c(-4, -8))
     expect_equal(p[["data"]][["max"]], c(4, 8))
   }

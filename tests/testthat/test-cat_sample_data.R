@@ -21,7 +21,8 @@ test_that("Errors", {
                                 "category_3",
                                 "category_4",
                                 "category_5"),
-                 experts = 6)
+                 experts = 6,
+                 verbose = FALSE)
   expect_snapshot(cat_sample_data(x,
                                   method = "unweighted",
                                   topic = "topic_1",

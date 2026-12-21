@@ -1,8 +1,9 @@
 # elic_cat object
 
     structure(list(categories = c("category_1", "category_2"), options = c("option_1", 
-    "option_2", "option_3"), experts = 8, data = list(topic_1 = NULL, 
-        topic_2 = NULL)), class = "elic_cat", title = "Title")
+    "option_2", "option_3"), experts = 8, data = list(topic_1 = list(
+        round_1 = NULL, round_2 = NULL), topic_2 = list(round_1 = NULL, 
+        round_2 = NULL))), class = "elic_cat", title = "Title")
 
 # Print elicit object
 
@@ -25,9 +26,6 @@
     Code
       create_cat_obj()
     Message
-      i Estimates sum to 1. Rescaling to 100.
-      i Estimates sum to 1. Rescaling to 100.
-      i Estimates sum to 1. Rescaling to 100.
       
       -- Elicitation --
       
@@ -36,5 +34,21 @@
       * Options: "option_1", "option_2", "option_3", and "option_4"
       * Number of experts: 6
       * Topics: "topic_1", "topic_2", and "topic_3"
-      * Data available for topics "topic_1", "topic_2", and "topic_3"
+      * Round 1 available for topics "topic_1", "topic_2", and "topic_3"
+
+# Print the topics available in each round
+
+    Code
+      out
+    Message
+      
+      -- Elicitation --
+      
+      * Categories: "category_1", "category_2", "category_3", "category_4", and
+      "category_5"
+      * Options: "option_1", "option_2", "option_3", and "option_4"
+      * Number of experts: 6
+      * Topics: "topic_1", "topic_2", and "topic_3"
+      * Round 1 available for topics "topic_1", "topic_2", and "topic_3"
+      * Round 2 available for topic "topic_1"
 

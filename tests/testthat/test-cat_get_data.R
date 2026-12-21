@@ -18,7 +18,8 @@ test_that("Errors", {
                                 "category_3",
                                 "category_4",
                                 "category_5"),
-                 experts = 6)
+                 experts = 6,
+                 verbose = FALSE)
   expect_snapshot(cat_get_data(x,
                                method = "unweighted",
                                topic = "topic_1",
@@ -44,16 +45,16 @@ test_that("Errors", {
                   error = TRUE)
 
   # When topic is not a character string
-  expect_snapshot(cat_get_data(obj, topic = 1),
+  expect_snapshot(cat_get_data(obj, topic = 1, round = 1),
                   error = TRUE)
 
   # When topic is a character string of length > 1
   expect_snapshot(cat_get_data(obj,
-                               topic = c("topic_1", "topic_2")),
+                               topic = c("topic_1", "topic_2"), round = 1),
                   error = TRUE)
 
   # When topic is not among the available topics
-  expect_snapshot(cat_get_data(obj, topic = "topic_4"),
+  expect_snapshot(cat_get_data(obj, topic = "topic_4", round = 1),
                   error = TRUE)
 
   # When option is not available in the object

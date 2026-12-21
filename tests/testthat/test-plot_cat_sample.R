@@ -34,7 +34,6 @@ test_that("Warning when only NA for an option", {
   #one option
   samp <- cat_sample_data(obj, method = "weighted",
                           topic = "topic_1", round = 1, verbose = FALSE)
-  p <- plot(samp, type = "violin")
   expect_snapshot(p <- plot(samp, type = "violin"))
   expect_true(ggplot2::is_ggplot(p))
   expect_length(p[["layers"]], 2)
@@ -55,7 +54,6 @@ test_that("Warning when only NA for an option", {
   obj[["data"]][["topic_1"]][["round_1"]][["estimate"]][position] <- NA
   samp <- cat_sample_data(obj, method = "weighted",
                           topic = "topic_1", round = 1, verbose = FALSE)
-  p <- plot(samp, type = "violin")
   expect_snapshot(p <- plot(samp, type = "violin"))
   expect_true(ggplot2::is_ggplot(p))
   expect_length(p[["layers"]], 2)

@@ -32,13 +32,15 @@ test_that("Errors", {
   # When topic is not a character string
   expect_snapshot(cat_add_data(x,
                                data_source = topic_1,
-                               topic = 1),
+                               topic = 1,
+                               round = 1),
                   error = TRUE)
 
   # When topic is a character string of length > 1
   expect_snapshot(cat_add_data(x,
                                data_source = topic_1,
-                               topic = c("topic_1", "topic_2")),
+                               topic = c("topic_1", "topic_2"),
+                               round = 1),
                   error = TRUE)
 
   # When topic is not among the available topics

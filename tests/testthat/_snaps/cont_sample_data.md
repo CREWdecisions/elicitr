@@ -154,20 +154,26 @@
 # Warnings
 
     Code
-      out <- cont_sample_data(obj, round = 1, var = "var3", verbose = FALSE)
+      out <- cont_sample_data(obj, round = 1, var = "var3")
     Condition
       Warning:
-      ! Some values have been constrained to be between 0 and 1.
-        See the scale_conf section in the help page for `elicitr::cont_sample_data()` for more information.
+      ! Some probability estimates that were rescaled using `scale_conf` had to be constrained between 0 and 1 because rescaling made them bypass these bounds.
+        See the scale_conf section in the help page for `elicitr::get_est()` for more information.
+    Message
+      v Rescaled min and max based on confidence estimates for variable "var3".
+      v Data for "var3" sampled successfully using the "PERT" method.
 
 # Accepts NAs from one expert
 
     Code
-      out <- cont_sample_data(obj, round = 1, var = c("var3", "var2"), verbose = FALSE)
+      out <- cont_sample_data(obj, round = 1, var = c("var3", "var2"))
     Condition
       Warning:
-      ! Some values have been constrained to be between 0 and 1.
-        See the scale_conf section in the help page for `elicitr::cont_sample_data()` for more information.
+      ! Some probability estimates that were rescaled using `scale_conf` had to be constrained between 0 and 1 because rescaling made them bypass these bounds.
+        See the scale_conf section in the help page for `elicitr::get_est()` for more information.
+    Message
+      v Rescaled min and max based on confidence estimates for variable "var3".
+      v Data for "var3" and "var2" sampled successfully using the "PERT" method.
 
 # Accepts NAs from all experts for one variable
 
@@ -208,18 +214,24 @@
 # cont_sample_data ignores completely empty placeholder rows
 
     Code
-      expected <- cont_sample_data(obj, round = 1, verbose = FALSE)
+      expected <- cont_sample_data(obj, round = 1)
     Condition
       Warning:
-      ! Some values have been constrained to be between 0 and 1.
-        See the scale_conf section in the help page for `elicitr::cont_sample_data()` for more information.
+      ! Some probability estimates that were rescaled using `scale_conf` had to be constrained between 0 and 1 because rescaling made them bypass these bounds.
+        See the scale_conf section in the help page for `elicitr::get_est()` for more information.
+    Message
+      v Rescaled min and max based on confidence estimates for variable "var3".
+      v Data for "var1", "var2", and "var3" sampled successfully using the "PERT" method.
 
 ---
 
     Code
-      actual <- cont_sample_data(x_placeholders, round = 1, verbose = FALSE)
+      actual <- cont_sample_data(x_placeholders, round = 1)
     Condition
       Warning:
-      ! Some values have been constrained to be between 0 and 1.
-        See the scale_conf section in the help page for `elicitr::cont_sample_data()` for more information.
+      ! Some probability estimates that were rescaled using `scale_conf` had to be constrained between 0 and 1 because rescaling made them bypass these bounds.
+        See the scale_conf section in the help page for `elicitr::get_est()` for more information.
+    Message
+      v Rescaled min and max based on confidence estimates for variable "var3".
+      v Data for "var1", "var2", and "var3" sampled successfully using the "PERT" method.
 
