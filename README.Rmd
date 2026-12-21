@@ -9,7 +9,7 @@ knitr::opts_chunk$set(
   collapse = TRUE,
   comment = "#>",
   fig.path = "man/figures/README-",
-  out.width = "100%"
+  out.width = "40%"
 )
 ```
 
@@ -269,8 +269,9 @@ summary(samp_cat_unweighted,
 And plotted as violin plots:
 
 ```{r sample-plot-categorical-data-violin}
+#| out.width: "60%"
 #| fig.alt: >
-#|  Density plot of the sampled data for variable 3.
+#|  Violin plot of the sampled categorical data for Mechanism 1.
 plot(samp_cat_unweighted,
      title = "Sampled data for Mechanism 1")
 ```
