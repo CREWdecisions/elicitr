@@ -25,10 +25,12 @@ check_names_categories_options <- function(x, data, type) {
 
     if (length(names) > n) {
 
-      text <- "The number of unique names is greater than the expected number \\
-               of experts:"
-      error <- "There are {.val {length(names)}} unique names but they should \\
-                be no more than {.val {n}}."
+      text <- "The number of experts is wrong."
+      error <- "There are {.val {length(names)}} experts in the dataset but \\
+                the metadata expects no more than {.val {n}}."
+      info <- "Check raw data or modify the {.cls elic_cat} object by \\
+               setting the number of experts to {.val {length(names)}} in \\
+               {.fn elicitr::cat_start} and load the data again."
     }
 
   } else if (type == "categories") {
@@ -40,7 +42,12 @@ check_names_categories_options <- function(x, data, type) {
 
       text <- "The column with the name of the categories contains unexpected \\
                values:"
-      error <- "The value{?s} {.val {diff}} {?is/are} not valid."
+      error <- "The value{?s} {.val {diff}} {?is/are} not included in the \\
+                metadata."
+      info <- "Check raw data or modify the {.cls elic_cat} object by \\
+               setting the {.arg {categories}} argument to include \\
+               {.val {diff}} in {.fn elicitr::cat_start} and load the data \\
+               again."
     }
 
   } else if (type == "options") {
@@ -52,14 +59,16 @@ check_names_categories_options <- function(x, data, type) {
 
       text <- "The column with the name of the options contains unexpected \\
                values:"
-      error <- "The value{?s} {.val {diff}} {?is/are} not valid."
+      error <- "The value{?s} {.val {diff}} {?is/are} not included in the \\
+                metadata."
+      info <- "Check raw data or modify the {.cls elic_cat} object by \\
+               setting the {.arg {options}} argument to include \\
+               {.val {diff}} in {.fn elicitr::cat_start} and load the data \\
+               again."
     }
   }
 
   if (nzchar(error, keepNA = TRUE)) {
-
-    info <- "Check the metadata in the {.cls elic_cat} object."
-
     cli::cli_abort(c(text,
                      "x" = error,
                      "i" = info),
@@ -132,12 +141,13 @@ check_column_format <- function(x, col) {
 #' to 100.
 #'
 #' @param x data.frame with the data to be checked.
+#' @param verbose logical, if TRUE it prints informative messages.
 #'
 #' @return An error if estimates for each expert and option don't sum to 1.
 #' @noRd
 #'
 #' @author Sergio Vignali, Maude Vernet
-check_sum_1 <- function(x) {
+check_sum_1 <- function(x, verbose) {
 
   sums <- x |>
     # Convert to factor to avoid unwanted reorder of the table rows
@@ -218,7 +228,7 @@ check_sum_1 <- function(x) {
         cli::cli_inform(c("i" = "Estimates sum to 100 for some \\
                           experts/options, and to 1 for others. \\
                           Rescaling the 1-sums to 100."))
-      } else {
+      } else if (verbose) {
         cli::cli_inform(c("i" = "Estimates sum to 1. Rescaling to 100."))
       }
 

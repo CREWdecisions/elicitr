@@ -9,12 +9,13 @@ test_that("Errors", {
   x <- cont_start(var_names = c("var1", "var2", "var3"),
                   var_types = "ZNp",
                   elic_types = "134",
-                  experts = 6)
+                  experts = 6,
+                  verbose = FALSE)
   expect_snapshot(cont_sample_data(x, round = 1),
                   error = TRUE)
 
   # When x is an empty elic_cont object (round 2)
-  x <- cont_add_data(x, data_source = round_1, round = 1)
+  x <- cont_add_data(x, data_source = round_1, round = 1, verbose = FALSE)
   expect_snapshot(cont_sample_data(x, round = 2),
                   error = TRUE)
 
@@ -77,8 +78,7 @@ test_that("Warnings", {
 
   # One variable with 3p without weights
   expect_snapshot(out <- cont_sample_data(obj, round = 1,
-                                          var = "var3",
-                                          verbose = FALSE))
+                                          var = "var3"))
   expect_identical(nrow(out), 6000L)
   experts <- unique(obj[["data"]][["round_1"]][["id"]])
   n_samp_actual <- table(factor(out[["id"]], levels = unique(out[["id"]]))) |>
@@ -129,8 +129,7 @@ test_that("Accepts NAs from one expert", {
   obj[["data"]][["round_1"]][1, 6:9] <- NA
   expect_snapshot(out <- cont_sample_data(obj,
                                           round = 1,
-                                          var = c("var3", "var2"),
-                                          verbose = FALSE))
+                                          var = c("var3", "var2")))
   expect_length(which(out[["id"]][out[["var"]] == "var3"] ==
                         unique(out[["id"]])[1]),
                 1)
@@ -325,13 +324,33 @@ test_that("cont_sample_data ignores completely empty placeholder rows", {
                                                  placeholders)
   set.seed(123)
   expect_snapshot(expected <- cont_sample_data(obj,
-                                               round = 1,
-                                               verbose = FALSE))
+                                               round = 1))
 
   set.seed(123)
   expect_snapshot(actual <- cont_sample_data(x_placeholders,
-                                             round = 1,
-                                             verbose = FALSE))
+                                             round = 1))
 
   expect_identical(actual, expected)
+})
+
+test_that("Sampling checks the bounds of the first expert", {
+  # Only the first expert has a negative minimum after rescaling
+  y <- tibble::tibble(id = c("A", "B", "C", "D", "E", "F"),
+                      min = c(0, 4, 4, 4, 4, 4),
+                      max = rep(9, 6), best = rep(6, 6), conf = rep(75, 6))
+  x <- cont_start(var_names = "var1", var_types = "s", elic_types = "4",
+                  experts = 6, verbose = FALSE)
+  x <- cont_add_data(x, y, round = 1, verbose = FALSE)
+  p <- plot(x, round = 1, var = "var1", verbose = FALSE)
+  expect_identical(p[["data"]][["min"]][1], 0)
+  expect_identical(p[["data"]][["max"]][1], 10)
+
+  # Use the same draws to compare the bounds used for sampling and plotting
+  estimates <- p[["data"]][c("min", "max", "best")]
+  set.seed(123)
+  expected <- get_sample(estimates, rep(20, 6), 1, "4p")
+  set.seed(123)
+  out <- cont_sample_data(x, round = 1, var = "var1", n_votes = 20,
+                          verbose = FALSE)
+  expect_identical(out$value[1:20], expected)
 })

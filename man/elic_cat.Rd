@@ -2,7 +2,7 @@
 % Please edit documentation in R/elic_cat.R
 \name{elic_cat}
 \alias{elic_cat}
-\title{The elic_cat class: storing continuous elicitation metadata and data}
+\title{The elic_cat class: storing categorical elicitation metadata and data}
 \description{
 An \code{elic_cat} object is an object of class \code{elic_cat}. It keeps the
 information about your elicitation and the experts' responses together. It
@@ -21,7 +21,7 @@ are expected to participate.
 \section{Object elements}{
 
 
-There are 6 elements in the \code{elic_cat} object:
+There are 5 elements in the \code{elic_cat} object:
 \itemize{
 \item \code{topics}: character vector with the names of the topics investigated.
 \item \code{options}: character vector with the names of the options investigated.
@@ -29,7 +29,7 @@ There are 6 elements in the \code{elic_cat} object:
 \item \code{experts}: numeric, indicating the maximum number of experts participating
 in the elicitation process for one topic.
 \item \code{data}: list with the data collected during the elicitation process. The
-list has multiple elements, corresponding to the topics investigated.
+topic names are the names of this list.
 }
 
 Moreover, the object has a \code{title} attribute that binds a name to the object.
@@ -44,7 +44,7 @@ is done, the object describes your elicitation but contains no responses.
 Then use \link[=cat_add_data]{cat_add_data()} to add the response data.
 
 Save the result of each call using \verb{<-}. For example,
-\code{my_elicitation <- cat_add_data(my_elicitation, responses, topic = "topic1")}
+\code{my_elicitation <- cat_add_data(my_elicitation, responses, topic = "topic1", round = 1)}
 updates the topic \code{topic1} of the \code{elic_cat} object called \code{my_elicitation}
 with the responses stored in the data file \code{responses}. Use these functions
 to create and update the object rather than editing its contents manually, so

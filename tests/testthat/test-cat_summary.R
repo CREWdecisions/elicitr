@@ -1,6 +1,7 @@
 test_that("Errors", {
   obj <- create_cat_obj()
   samp <- cat_sample_data(obj, method = "unweighted", topic = "topic_1",
+                          round = 1,
                           verbose = FALSE)
 
   # When option is not available in the object
@@ -9,16 +10,19 @@ test_that("Errors", {
 
   # When the whole data is NA
   # One option
-  option <- which(obj[["data"]][["topic_1"]][["option"]] == "option_1")
-  obj[["data"]][["topic_1"]][option, 4:5] <- NA
+  option <- which(obj[["data"]][["topic_1"]][["round_1"]][["option"]] ==
+                    "option_1")
+  obj[["data"]][["topic_1"]][["round_1"]][option, 4:5] <- NA
   samp <- cat_sample_data(obj, method = "unweighted", topic = "topic_1",
+                          round = 1,
                           verbose = FALSE)
   expect_snapshot(summary(samp, option = "option_1"),
                   error = TRUE)
 
   # All options
-  obj[["data"]][["topic_1"]][, 4:5] <- NA
+  obj[["data"]][["topic_1"]][["round_1"]][, 4:5] <- NA
   samp <- cat_sample_data(obj, method = "unweighted", topic = "topic_1",
+                          round = 1,
                           verbose = FALSE)
   expect_snapshot(summary(samp),
                   error = TRUE)
@@ -28,6 +32,7 @@ test_that("Errors", {
 test_that("Output", {
   obj <- create_cat_obj()
   samp <- cat_sample_data(obj, method = "unweighted", topic = "topic_1",
+                          round = 1,
                           verbose = FALSE)
 
   # for one option
@@ -93,8 +98,9 @@ test_that("Output", {
 test_that("With NA", {
   #with one expert giving NA
   obj <- create_cat_obj()
-  obj[["data"]][["topic_1"]][1:5, 4:5] <- NA
+  obj[["data"]][["topic_1"]][["round_1"]][1:5, 4:5] <- NA
   samp <- cat_sample_data(obj, method = "unweighted", topic = "topic_1",
+                          round = 1,
                           verbose = FALSE)
   out <- summary(samp, option = "all")
   expect_type(out, "list")
@@ -126,8 +132,9 @@ test_that("With NA", {
                      "category_4", "category_5"))
 
   # with multiple experts giving NA
-  obj[["data"]][["topic_1"]][21:25, 4:5] <- NA
+  obj[["data"]][["topic_1"]][["round_1"]][21:25, 4:5] <- NA
   samp <- cat_sample_data(obj, method = "unweighted", topic = "topic_1",
+                          round = 1,
                           verbose = FALSE)
   out <- summary(samp, option = "all")
   expect_type(out, "list")
@@ -171,10 +178,11 @@ test_that("With NA", {
                      "category_4", "category_5"))
 
   # with one option being fully NA
-  option <- which(obj[["data"]][["topic_1"]][["option"]] == "option_1")
-  obj[["data"]][["topic_1"]][option, 4:5] <- NA
+  option <- which(obj[["data"]][["topic_1"]][["round_1"]][["option"]] ==
+                    "option_1")
+  obj[["data"]][["topic_1"]][["round_1"]][option, 4:5] <- NA
   samp <- cat_sample_data(obj, method = "unweighted", topic = "topic_1",
-                          verbose = FALSE)
+                          round = 1, verbose = FALSE)
   expect_snapshot(out <- summary(samp, option = "all"))
   expect_type(out, "list")
   expect_length(out, 3L)
@@ -199,11 +207,13 @@ test_that("With NA", {
                      "category_4", "category_5"))
 
   # with multiple options being fully NA
-  option1 <- which(obj[["data"]][["topic_1"]][["option"]] == "option_1")
-  option2 <- which(obj[["data"]][["topic_1"]][["option"]] == "option_2")
-  obj[["data"]][["topic_1"]][c(option1, option2), 4:5] <- NA
+  option1 <- which(obj[["data"]][["topic_1"]][["round_1"]][["option"]] ==
+                     "option_1")
+  option2 <- which(obj[["data"]][["topic_1"]][["round_1"]][["option"]] ==
+                     "option_2")
+  obj[["data"]][["topic_1"]][["round_1"]][c(option1, option2), 4:5] <- NA
   samp <- cat_sample_data(obj, method = "unweighted", topic = "topic_1",
-                          verbose = FALSE)
+                          round = 1, verbose = FALSE)
   expect_snapshot(out <- summary(samp, option = "all"))
   expect_type(out, "list")
   expect_length(out, 2L)

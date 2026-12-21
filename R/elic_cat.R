@@ -1,4 +1,4 @@
-#' The elic_cat class: storing continuous elicitation metadata and data
+#' The elic_cat class: storing categorical elicitation metadata and data
 #'
 #' An `elic_cat` object is an object of class `elic_cat`. It keeps the
 #' information about your elicitation and the experts' responses together. It
@@ -14,7 +14,7 @@
 #'
 #' @section Object elements:
 #'
-#' There are 6 elements in the `elic_cat` object:
+#' There are 5 elements in the `elic_cat` object:
 #'
 #' * `topics`: character vector with the names of the topics investigated.
 #' * `options`: character vector with the names of the options investigated.
@@ -22,7 +22,7 @@
 #' * `experts`: numeric, indicating the maximum number of experts participating
 #' in the elicitation process for one topic.
 #' * `data`: list with the data collected during the elicitation process. The
-#' list has multiple elements, corresponding to the topics investigated.
+#' topic names are the names of this list.
 #'
 #' Moreover, the object has a `title` attribute that binds a name to the object.
 #'
@@ -34,7 +34,10 @@
 #' Then use [cat_add_data()][elicitr::cat_add_data()] to add the response data.
 #'
 #' Save the result of each call using `<-`. For example,
-#' `my_elicitation <- cat_add_data(my_elicitation, responses, topic = "topic1")`
+#' `my_elicitation <- cat_add_data(my_elicitation,
+#'                                 responses,
+#'                                 topic = "topic1",
+#'                                 round = 1)`
 #' updates the topic `topic1` of the `elic_cat` object called `my_elicitation`
 #' with the responses stored in the data file `responses`. Use these functions
 #' to create and update the object rather than editing its contents manually, so
@@ -72,7 +75,7 @@ new_elic_cat <- function(categories,
                          data = NULL) {
 
   if (is.null(data)) {
-    data <- vector(mode = "list", length = length(topics)) |>
+    data <- rep(list(list(round_1 = NULL, round_2 = NULL)), length(topics)) |>
       stats::setNames(topics)
   }
 
@@ -89,7 +92,7 @@ new_elic_cat <- function(categories,
 #' @export
 print.elic_cat <- function(x, ...) {
 
-  n_topic <- sum(lengths(x[["data"]]) != 0)
+  rounds <- x[["data"]]
 
   title <- attr(x, "title")
 
@@ -99,11 +102,17 @@ print.elic_cat <- function(x, ...) {
   cli::cli_li("Number of expert{?s}: {.val {x$experts}}")
   cli::cli_li("Topic{?s}: {.val {names(x$data)}}")
 
-  if (n_topic > 0) {
-    idx <- which(lengths(x[["data"]]) != 0)
-    topics <- names(x[["data"]])[idx]
-    cli::cli_li("Data available for topic{?s} {.val {topics}}")
-  } else {
+  available <- FALSE
+  for (round in 1:2) {
+    loaded <- vapply(rounds, function(r) !is.null(r[[round]]), logical(1))
+    if (any(loaded)) {
+      topics <- names(rounds)[loaded]
+      cli::cli_li("Round {round} available for {cli::qty(topics)}topic{?s} \\
+                   {.val {topics}}")
+      available <- TRUE
+    }
+  }
+  if (!available) {
     cli::cli_li("Data available for {.val {0}} topics")
   }
 

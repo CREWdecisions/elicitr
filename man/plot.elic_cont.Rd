@@ -112,10 +112,12 @@ The scaled minimum and maximum values are obtained with:
 \eqn{maximum = best\ guess + (maximum - best\ guess) \frac{scale\_conf}
 {confidence}}
 
-For probability variables (\code{var_types = "p"}), confidence scaling may
-extend the estimated minimum and maximum value below zero or above one.
+For probability variables (\verb{var_types = "p", "N", "s", "z" or "r"}),
+confidence scaling may extend the estimated minimum and maximum value beyond
+the acceptable interval.
 To keep the interval within the valid probability range, any scaled minimum
-below zero is set to zero, and any scaled maximum above one is set to one.
+maximum value breaking the expected interval is set to the minimum or
+maximum value allowed for this interval.
 A warning is issued when this adjustment is needed.
 
 The best estimate and the original responses stored in the elicitation object

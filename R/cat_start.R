@@ -56,6 +56,9 @@
 #' Biological Invasions, 26(8), 2707–2721.
 #' <https://doi.org/10.1007/s10530-024-03341-2>
 #'
+#' @details Each topic can have one or two elicitation rounds.
+#' Select the round when calling [cat_add_data()] or [cat_sample_data()].
+#'
 #' @examples
 #' # Create the elic_cat object for an elicitation process over 2 topics, 3
 #' # options, 3 categories per options, and a maximum number of 8 experts per

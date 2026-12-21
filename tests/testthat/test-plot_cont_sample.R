@@ -278,7 +278,7 @@ test_that("Deals with NAs correctly", {
   obj[["data"]][["round_2"]][["var1_best"]][c(1, 3)] <- NA
   samp <- cont_sample_data(obj, round = 2, method = "PERT", verbose = FALSE)
 
-  p <- plot(samp, var = "var1", type = "beeswarm")
+  expect_snapshot(p <- plot(samp, var = "var1", type = "beeswarm"))
   expect_length(p[["layers"]], 3L)
   expect_named(p[["layers"]][1], "geom_violin")
   expect_named(p[["layers"]][2], "stat_summary")
@@ -298,7 +298,7 @@ test_that("Deals with NAs correctly", {
   expect_length(which(!is.na(p_data[["data"]][[3]][["label"]])), 2L)
 
   #1p variable & 2 NA, density
-  p <- plot(samp, var = "var1", type = "density")
+  expect_snapshot(p <- plot(samp, var = "var1", type = "density"))
   expect_length(p[["layers"]], 3L)
   expect_named(p[["layers"]][1], "geom_violin")
   p_data <- ggplot2::ggplot_build(p)
@@ -325,7 +325,7 @@ test_that("Deals with NAs correctly", {
   obj[["data"]][["round_2"]][["var1_best"]][3] <- NA
   samp <- cont_sample_data(obj, round = 2, method = "PERT", verbose = FALSE)
 
-  p <- plot(samp, var = "var1", type = "beeswarm")
+  expect_snapshot(p <- plot(samp, var = "var1", type = "beeswarm"))
   expect_length(p[["layers"]], 3L)
   expect_named(p[["layers"]][1], "geom_violin")
   expect_named(p[["layers"]][2], "stat_summary")
@@ -345,7 +345,7 @@ test_that("Deals with NAs correctly", {
   expect_length(which(!is.na(p_data[["data"]][[3]][["label"]])), 1L)
 
   #1p variable & 1 NA, density
-  p <- plot(samp, var = "var1", type = "density")
+  expect_snapshot(p <- plot(samp, var = "var1", type = "density"))
   expect_length(p[["layers"]], 3L)
   expect_named(p[["layers"]][1], "geom_violin")
   p_data <- ggplot2::ggplot_build(p)

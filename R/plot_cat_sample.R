@@ -11,7 +11,7 @@
 #' @param type character string with the type of plot, either _beeswarm_ or
 #' _violin_.
 #' @param title character string with the title of the plot. If `NULL`, the
-#' title will be the topic name.
+#' title shows the topic and round when available.
 #' @param ylab character string with the label of the y-axis.
 #' @param colours vector of colours to use for the categories.
 #' @param family character string with the font family to use in the plot.
@@ -42,14 +42,14 @@
 #'                        options = my_options,
 #'                        experts = 6,
 #'                        topics = my_topics) |>
-#'   cat_add_data(data_source = topic_1, topic = "topic_1") |>
-#'   cat_add_data(data_source = topic_2, topic = "topic_2") |>
-#'   cat_add_data(data_source = topic_3, topic = "topic_3")
+#'   cat_add_data(data_source = topic_1, topic = "topic_1", round = 1) |>
+#'   cat_add_data(data_source = topic_2, topic = "topic_2", round = 1) |>
+#'   cat_add_data(data_source = topic_3, topic = "topic_3", round = 1)
 #'
 #' # Sample data from Topic 1 for all options using the unweighted method
 #' samp <- cat_sample_data(my_elicit,
 #'                         method = "unweighted",
-#'                         topic = "topic_1")
+#'                         topic = "topic_1", round = 1)
 #'
 #' # Plot the sampled data for all options
 #' plot(samp)
@@ -97,6 +97,9 @@ plot.cat_sample <- function(x,
 
   if (is.null(title)) {
     title <- attr(x, "topic")
+    if (!is.null(attr(x, "round"))) {
+      title <- paste0(title, " (Round ", attr(x, "round"), ")")
+    }
   }
 
   x <- x |>

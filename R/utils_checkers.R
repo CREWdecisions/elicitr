@@ -62,9 +62,21 @@ check_elic_obj <- function(x,
 #' @author Maude Vernet
 check_empty_obj <- function(x,
                             type,
-                            round_topic) {
+                            round_topic,
+                            topic = NULL) {
+  print_error <- FALSE
 
-  if (is.null(x[["data"]][[round_topic]])) {
+  if (!is.null(topic) && is.null(x[["data"]][[topic]][[round_topic]])) {
+
+    print_error <- TRUE
+
+  } else if (is.null(topic) && is.null(x[["data"]][[round_topic]])) {
+
+    print_error <- TRUE
+
+  }
+
+  if (print_error) {
 
     fn <- as.list(sys.call(-1))[[1]]
     fn_start <- paste0(type, "_start")
@@ -95,9 +107,16 @@ check_empty_obj <- function(x,
 #'
 #' @author Sergio Vignali and Maude Vernet
 check_round <- function(x) {
-  if (length(x) > 1 || !x %in% c(1, 2)) {
+  fn <- as.list(sys.call(-1))[[1]]
 
-    fn <- as.list(sys.call(-1))[[1]]
+  if (missing(x)) {
+
+    cli::cli_abort(c("Incorrect value for {.arg round}:",
+                     "x" = "Argument {.arg round} must be specified as 1 or 2.",
+                     "i" = "See {.fn elicitr::{fn}}."),
+                   call = rlang::caller_env())
+  }
+  if (length(x) != 1L || !is.numeric(x) || !x %in% c(1, 2)) {
 
     cli::cli_abort(c("Incorrect value for {.arg round}:",
                      "x" = "Argument {.arg round} can only be equal to \\
@@ -287,7 +306,9 @@ check_columns <- function(x, y, type) {
     } else if (type == "cat") {
       info <-  "The columns in the data should be:"
       info2 <- "(1) the expert names, (2) the options, (3) the categories, \\
-      (4) the confidence and (5) the estimates."
+      (4) the confidence and (5) the estimates. If you prefer to not use \\
+      confidence levels, please provide a confidence column with confidence \\
+      set to 100 for all experts."
     }
 
     info3 <- "See Data format in {.fn elicitr::{fn}}."
@@ -311,7 +332,7 @@ check_columns <- function(x, y, type) {
 #' @return An error if the columns are not of the expected type.
 #' @noRd
 #'
-#' @author Sergio Vignali
+#' @author Sergio Vignali and Maude Vernet
 check_columns_type <- function(x, y) {
 
   col_types <- sapply(x, class)
@@ -330,6 +351,12 @@ check_columns_type <- function(x, y) {
                              {.val {unique(col_types[idx])}}.")
     } else {
       error <- paste(error, "but of type {.val {unique(col_types[idx])}}.")
+    }
+
+    if (identical(y, "character")) {
+      error <- paste0(error,
+                      " avoid using expert names, options or categories \\
+                       containing numbers only.")
     }
 
     info <- "See Data format in {.fn elicitr::{fn}}."
@@ -584,6 +611,37 @@ check_plot_type <- function(type, elic) {
                      "x" = "Type {.val {type}} is not implemented.",
                      "i" = info,
                      " " = "See {.fn elicitr::{fn}} for more information."),
+                   call = rlang::caller_env())
+  }
+}
+
+# Two-round loading rules shared by the continuous and categorical importers.
+#'
+#' @param rounds the data of the variable to be checked.
+#' @param round the round where data is supposed to be loaded.
+#' @param overwrite logical, whether data is supposed to replace other data.
+#' @param topic the topic to add data to (for categorical variables).
+#'
+#' @returns a list with the relevant messages or errors.
+#' @noRd
+#'
+#' @author Maude Vernet
+check_round_slot <- function(rounds, round, overwrite, topic = NULL) {
+  fn1 <- ifelse(is.null(topic), "cont_add_data", "cat_add_data")
+
+  if (round == 2 && is.null(rounds[[1]])) {
+    cli::cli_abort(c("{.val Round 1} is empty.",
+                     "x" = "Wrong value provided for {.arg round}.",
+                     " " = "Data can only be loaded in {.val Round 2} after
+                            data was loaded in {.val Round 1}.",
+                     "i" = "See {.fn elicitr::{fn1}} for more information."),
+                   call = rlang::caller_env())
+  }
+  if (!is.null(rounds[[round]]) && !overwrite) {
+    cli::cli_abort(c("Data for {.val Round {round}} already present:",
+                     "x" = "Set {.code overwrite = TRUE} if you want to \\
+                            overwrite them.",
+                     "i" = "See {.fn elicitr::{fn1}} for more information."),
                    call = rlang::caller_env())
   }
 }

@@ -5,6 +5,7 @@
 #'
 #' `cat_add_data()` adds data to an [elic_cat] object from different sources.
 #'
+#' @param round An integer, 1 or 2, selecting the round within this topic.
 #' @param x an object of class [elic_cat].
 #' @param data_source either a [`data.frame`][base::data.frame] or
 #' [`tibble`][tibble::tibble], a string with the path to a _csv_ or _xlsx_ file,
@@ -22,6 +23,9 @@
 #' @param verbose logical, if TRUE it prints informative messages.
 #' @param anonymise logical, if TRUE expert names are anonymised before adding
 #' the data to the [elic_cat] object.
+#' @param overwrite logical, whether to overwrite existing data already added to
+#' the [elic_cat][elicitr::elic_cat] object. See section rounds for more
+#' detail.
 #'
 #' @section Data format:
 #'
@@ -46,8 +50,9 @@
 #' category. These estimates should sum up to 1 (probabilities) (or 100
 #' (percentages)) for each expert and option.
 #'
-#' The name of the columns is not important, `cat_add_data()` will overwrite
-#' them according to the following convention:
+#' The name of the columns is not important,
+#' [cat_add_data][elicitr::cat_add_data] will overwrite them according to the
+#' following convention:
 #'
 #' The first column will be renamed `id`, the second column `option`, the
 #' third column `category`, the fourth column `confidence`, and the fifth column
@@ -73,11 +78,31 @@
 #'
 #' @section Data cleaning:
 #'
-#' When data are added to the [elic_cat] object, first names are standardised
-#' by converting capital letters to lower case, and by removing any whitespaces
-#' and punctuation. Then, data are anonymised by converting names to short sha1
-#' hashes. In this way, sensible information collected during the elicitation
-#' process never reaches the [elic_cat] object.
+#' When data are added to the [elic_cat][elicitr::elic_cat] object, first names
+#' are standardised by converting capital letters to lower case, and by removing
+#' any whitespaces and punctuation. Then, data are anonymised by converting
+#' names to short sha1 hashes. In this way, sensible information collected
+#' during the elicitation process never reaches the
+#' [elic_cat][elicitr::elic_cat] object.
+#'
+#' @section Rounds:
+#'
+#' [elicitr][elicitr] supports two elicitation rounds,
+#' following approaches such as the Delphi and IDEA protocols. The idea behind
+#' the two rounds is that experts first provide individual estimates, then
+#' review feedback or discuss differences before submitting revised estimates
+#' in a second round. This gives experts an opportunity to reconsider their
+#' judgments while retaining both sets of responses for comparison.
+#'
+#' When adding data to the [elic_cat][elicitr::elic_cat] object previously
+#' created with [cat_start][elicitr::cat_start], [elicitr][elicitr] checks
+#' that the number of responses matches the declared number of experts. When
+#' adding round 2, it matches expert IDs across rounds and aligns their
+#' responses. It also flags inconsistencies in expert IDs and can correct a
+#' single differing ID as a presumed typo under specific conditions. Data must
+#' be loaded in round 1 before a second elicitation round can be loaded in
+#' round 2. To replace existing data, the argument *overwrite* must be set to
+#' *TRUE* in [cat_add_data][elicitr::cat_add_data].
 #'
 #' @return The provided object of class [elic_cat] updated with the data.
 #' @export
@@ -102,23 +127,25 @@
 #' # commands can be piped
 #' my_elicit <- cat_add_data(x,
 #'                           data_source = topic_1,
-#'                           topic = "topic_1") |>
-#'   cat_add_data(data_source = topic_2, topic = "topic_2") |>
-#'   cat_add_data(data_source = topic_3, topic = "topic_3")
+#'                           topic = "topic_1",
+#'                           round = 1) |>
+#'   cat_add_data(data_source = topic_2, topic = "topic_2", round = 1) |>
+#'   cat_add_data(data_source = topic_3, topic = "topic_3", round = 1)
 #' my_elicit
 #'
-#' # Add data for the first and second round from a csv file
+#' # Add first-round data for the three topics from CSV files
 #' files <- list.files(path = system.file("extdata", package = "elicitr"),
 #'                     pattern = "topic_",
 #'                     full.names = TRUE)
 #' my_elicit <- cat_add_data(x,
 #'                           data_source = files[1],
-#'                           topic = "topic_1") |>
-#'   cat_add_data(data_source = files[2], topic = "topic_2") |>
-#'   cat_add_data(data_source = files[3], topic = "topic_3")
+#'                           topic = "topic_1",
+#'                           round = 1) |>
+#'   cat_add_data(data_source = files[2], topic = "topic_2", round = 1) |>
+#'   cat_add_data(data_source = files[3], topic = "topic_3", round = 1)
 #' my_elicit
 #'
-#' # Add data for the first and second round from a xlsx file with three sheets
+#' # Add data for the three topics from a xlsx file with three sheets
 #' file <- list.files(path = system.file("extdata", package = "elicitr"),
 #'                    pattern = "topics",
 #'                    full.names = TRUE)
@@ -126,29 +153,29 @@
 #' my_elicit <- cat_add_data(x,
 #'                           data_source = file,
 #'                           sheet = 1,
-#'                           topic = "topic_1") |>
+#'                           topic = "topic_1", round = 1) |>
 #'   cat_add_data(data_source = file,
 #'                sheet = 2,
-#'                topic = "topic_2") |>
+#'                topic = "topic_2", round = 1) |>
 #'   cat_add_data(data_source = file,
 #'                sheet = 3,
-#'                topic = "topic_3")
+#'                topic = "topic_3", round = 1)
 #' my_elicit
 #' # Using the sheet name
 #' my_elicit <- cat_add_data(x,
 #'                           data_source = file,
 #'                           sheet = "Topic 1",
-#'                           topic = "topic_1") |>
+#'                           topic = "topic_1", round = 1) |>
 #'   cat_add_data(data_source = file,
 #'                sheet = "Topic 2",
-#'                topic = "topic_2") |>
+#'                topic = "topic_2", round = 1) |>
 #'   cat_add_data(data_source = file,
 #'                sheet = "Topic 3",
-#'                topic = "topic_3")
+#'                topic = "topic_3", round = 1)
 #' my_elicit
 #'
 #' @examplesIf interactive()
-#' # Add data for the first and second round from Google Sheets
+#' # Add data for the three topics from Google Sheets
 #' googlesheets4::gs4_deauth()
 #' gs <- "18VHeHB89P1s-6banaVoqOP-ggFmQZYx-z_31nMffAb8"
 #'
@@ -156,36 +183,38 @@
 #' my_elicit <- cat_add_data(x,
 #'                           data_source = gs,
 #'                           sheet = 1,
-#'                           topic = "topic_1") |>
+#'                           topic = "topic_1", round = 1) |>
 #'   cat_add_data(data_source = gs,
 #'                sheet = 2,
-#'                topic = "topic_2") |>
+#'                topic = "topic_2", round = 1) |>
 #'   cat_add_data(data_source = gs,
 #'                sheet = 3,
-#'                topic = "topic_3")
+#'                topic = "topic_3", round = 1)
 #' my_elicit
 #'
 #' # (You can also do this using the sheet name)
 #' \dontrun{
 #' my_elicit <- cat_add_data(x, data_source = gs,
 #'                           sheet = "Topic 1",
-#'                           topic = "topic_1") |>
+#'                           topic = "topic_1", round = 1) |>
 #'   cat_add_data(data_source = gs,
 #'                sheet = "Topic 2",
-#'                topic = "topic_2") |>
+#'                topic = "topic_2", round = 1) |>
 #'   cat_add_data(data_source = gs,
 #'                sheet = "Topic 3",
-#'                topic = "topic_3")
+#'                topic = "topic_3", round = 1)
 #' my_elicit
 #' }
 cat_add_data <- function(x,
                          data_source,
                          topic,
+                         round,
                          ...,
                          sep = ",",
                          sheet = 1,
                          verbose = TRUE,
-                         anonymise = TRUE) {
+                         anonymise = TRUE,
+                         overwrite = FALSE) {
 
   # Check if the object is of class elic_cat
   check_elic_obj(x, type = "cat", metadata = TRUE)
@@ -197,6 +226,9 @@ cat_add_data <- function(x,
   check_value_in_element(x,
                          element = "topic",
                          value = topic)
+
+  check_round(round)
+  check_round_slot(x[["data"]][[topic]], round, overwrite, topic)
 
   # Read data
   data <- read_data(data_source,
@@ -253,17 +285,25 @@ cat_add_data <- function(x,
 
   # Check if estimates for each expert and option sum to 1. This is done after
   # anonymising the names to avoid exposing the names in the error message.
-  data <- check_sum_1(data)
+  data <- check_sum_1(data, verbose)
 
   # Check that NAs happen for all categories in an option and for both
   # confidence and estimate columns
   check_na(data)
 
-  x[["data"]][[topic]] <- data
+  if (round == 1 && is.null(x[["data"]][[topic]][["round_2"]])) {
+    x[["data"]][[topic]][["round_1"]] <- data
+  } else {
+    check_anonymise_round(x = x[["data"]][[topic]], anonymise, type = "cat")
+    x[["data"]][[topic]] <- omogenise_datasets(x = x, data = data,
+                                               topic = topic, round = round)
+  }
+
+  attr(x[["data"]][[topic]], "anonymise") <- anonymise
 
   if (verbose) {
-    cli::cli_alert_success("Data added to Topic {.val {topic}} from \\
-                            {.val {src}}")
+    cli::cli_alert_success("Data added to Topic {.val {topic}}, Round {round} \\
+                            from {.val {src}}")
   }
 
   x

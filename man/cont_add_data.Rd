@@ -46,7 +46,8 @@ detail.}
 \item{verbose}{logical, if \code{TRUE} it prints informative messages.}
 
 \item{anonymise}{logical, if \code{TRUE} expert names are anonymised before adding
-the data to the \link{elic_cont} object.}
+the data to the \link{elic_cont} object. If two rounds of
+data are added, the anonymise argument must be the same for both rounds.}
 }
 \value{
 The provided object of class \link{elic_cont} updated

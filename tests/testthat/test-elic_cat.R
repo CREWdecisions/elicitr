@@ -16,8 +16,8 @@ test_that("elic_cat object", {
   # Data is present and empty with default element names
   expect_type(x[["data"]], "list")
   expect_length(x[["data"]], 2)
-  expect_null(x[["data"]][["topic_1"]])
-  expect_null(x[["data"]][["topic_2"]])
+  expect_null(x[["data"]][["topic_1"]][["round_1"]])
+  expect_null(x[["data"]][["topic_2"]][["round_1"]])
   expect_named(x[["data"]], c("topic_1", "topic_2"))
   # Title attribute is created
   expect_false(is.null(attr(x, "title")))
@@ -35,4 +35,22 @@ test_that("Print elicit object", {
                                title = "Title"))
   # With data
   expect_snapshot(create_cat_obj())
+})
+
+test_that("Each topic has two empty rounds", {
+  x <- cat_start(categories = paste0("category_", 1:5),
+                 options = paste0("option_", 1:4),
+                 experts = 6,
+                 topics = c("topic_1", "topic_2"),
+                 verbose = FALSE)
+  for (topic in c("topic_1", "topic_2")) {
+    expect_identical(x[["data"]][[topic]], list(round_1 = NULL, round_2 = NULL))
+  }
+})
+
+test_that("Print the topics available in each round", {
+  x <- create_cat_obj()
+  out <- cat_add_data(x, topic_1, topic = "topic_1", round = 2,
+                      verbose = FALSE)
+  expect_snapshot(out)
 })

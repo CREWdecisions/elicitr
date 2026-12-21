@@ -64,6 +64,7 @@
 # Output
 
     structure(list(categories = c("category_1", "category_2"), options = c("option_1", 
-    "option_2", "option_3"), experts = 8, data = list(topic_1 = NULL, 
-        topic_2 = NULL)), class = "elic_cat", title = "Elicitation")
+    "option_2", "option_3"), experts = 8, data = list(topic_1 = list(
+        round_1 = NULL, round_2 = NULL), topic_2 = list(round_1 = NULL, 
+        round_2 = NULL))), class = "elic_cat", title = "Elicitation")
 

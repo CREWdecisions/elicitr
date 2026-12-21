@@ -169,18 +169,20 @@
 # Warnings
 
     Code
-      p <- plot(obj, round = 1, var = "var3", verbose = FALSE)
+      p <- plot(obj, round = 1, var = "var3")
     Condition
       Warning:
-      ! Some values have been constrained to be between 0 and 1.
+      ! Some probability estimates that were rescaled using `scale_conf` had to be constrained between 0 and 1 because rescaling made them bypass these bounds.
         See the scale_conf section in the help page for `elicitr::plot.elic_cont()` for more information.
+    Message
+      v Rescaled min and max based on confidence estimates for variable "var3".
 
 # Info
 
     Code
       p <- plot(obj, round = 2, var = "var3")
     Message
-      v Rescaled min and max based on confidence estimates
+      v Rescaled min and max based on confidence estimates for variable "var3".
 
 # NAs are discarded correctly
 
@@ -195,9 +197,55 @@
 ---
 
     Code
-      p <- plot(obj, round = 1, var = "var3", verbose = FALSE)
+      p <- plot(obj, round = 1, var = "var3")
     Condition
       Warning:
-      ! Some values have been constrained to be between 0 and 1.
+      ! Some probability estimates that were rescaled using `scale_conf` had to be constrained between 0 and 1 because rescaling made them bypass these bounds.
         See the scale_conf section in the help page for `elicitr::plot.elic_cont()` for more information.
+    Message
+      v Rescaled min and max based on confidence estimates for variable "var3".
+
+# Missing estimates do not affect the bounds of other experts
+
+    Code
+      p <- plot(x, round = 1, var = "var4")
+    Condition
+      Warning:
+      ! Some probability estimates that were rescaled using `scale_conf` had to be constrained between 0 and 1 because rescaling made them bypass these bounds.
+        See the scale_conf section in the help page for `elicitr::plot.elic_cont()` for more information.
+    Message
+      v Rescaled min and max based on confidence estimates for variable "var4".
+
+# Bounds of positive and negative estimates after rescaling
+
+    Code
+      p <- plot(x, round = 1, var = "var4")
+    Condition
+      Warning:
+      ! Some positive estimates that were rescaled using `scale_conf` had to be constrained to a minimum value of 0 because rescaling made them have a negative minimum.
+        See the scale_conf section in the help page for `elicitr::plot.elic_cont()` for more information.
+    Message
+      v Rescaled min and max based on confidence estimates for variable "var4".
+
+---
+
+    Code
+      p <- plot(x, round = 1, var = "var4")
+    Condition
+      Warning:
+      ! Some positive estimates that were rescaled using `scale_conf` had to be constrained to a maximum value of 0 because rescaling made them have a positive maximum.
+        See the scale_conf section in the help page for `elicitr::plot.elic_cont()` for more information.
+    Message
+      v Rescaled min and max based on confidence estimates for variable "var4".
+
+---
+
+    Code
+      p <- plot(x, round = 1, var = "var4")
+    Condition
+      Warning:
+      ! Some positive estimates that were rescaled using `scale_conf` had to be constrained to a maximum value of 0 because rescaling made them have a positive maximum.
+        See the scale_conf section in the help page for `elicitr::plot.elic_cont()` for more information.
+    Message
+      v Rescaled min and max based on confidence estimates for variable "var4".
 

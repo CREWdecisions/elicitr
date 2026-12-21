@@ -61,23 +61,24 @@
 #'                        options = my_options,
 #'                        experts = 6,
 #'                        topics = my_topics) |>
-#'   cat_add_data(data_source = topic_1, topic = "topic_1") |>
-#'   cat_add_data(data_source = topic_2, topic = "topic_2") |>
-#'   cat_add_data(data_source = topic_3, topic = "topic_3")
+#'   cat_add_data(data_source = topic_1, topic = "topic_1", round = 1) |>
+#'   cat_add_data(data_source = topic_2, topic = "topic_2", round = 1) |>
+#'   cat_add_data(data_source = topic_3, topic = "topic_3", round = 1)
 #'
 #' # Sample data from Topic 1 for all options using the unweighted method
 #' samp <- cat_sample_data(my_elicit,
 #'                         method = "unweighted",
-#'                         topic = "topic_1")
+#'                         topic = "topic_1", round = 1)
 #'
 #' # Sample data from Topic 2 for option 1 and 3 using the weighted method
 #' samp <- cat_sample_data(my_elicit,
 #'                         method = "weighted",
 #'                         topic = "topic_2",
-#'                         option = c("option_1", "option_3"))
+#'                         option = c("option_1", "option_3"), round = 1)
 cat_sample_data <- function(x,
                             method,
                             topic,
+                            round,
                             ...,
                             n_votes = 100,
                             option = "all",
@@ -96,7 +97,7 @@ cat_sample_data <- function(x,
   check_n_votes(n_votes)
 
   # Get data
-  data <- cat_get_data(x, topic = topic, option = option)
+  data <- cat_get_data(x, topic = topic, option = option, round = round)
 
   out <- do_sampling(data, method, n_votes)
 
@@ -110,6 +111,7 @@ cat_sample_data <- function(x,
 
   # Add attribute with the name of the topic
   attr(out, "topic") <- topic
+  attr(out, "round") <- round
 
   out
 }

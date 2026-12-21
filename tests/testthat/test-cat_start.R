@@ -62,8 +62,8 @@ test_that("Output", {
   # Data is present and empty
   expect_type(x[["data"]], "list")
   expect_length(x[["data"]], 2)
-  expect_null(x[["data"]][["topic_1"]])
-  expect_null(x[["data"]][["topic_1"]])
+  expect_null(x[["data"]][["topic_1"]][["round_1"]])
+  expect_null(x[["data"]][["topic_1"]][["round_2"]])
   expect_named(x[["data"]], c("topic_1", "topic_2"))
   # Title attribute is created
   expect_false(is.null(attr(x, "title")))

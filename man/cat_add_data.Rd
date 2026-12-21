@@ -8,11 +8,13 @@ cat_add_data(
   x,
   data_source,
   topic,
+  round,
   ...,
   sep = ",",
   sheet = 1,
   verbose = TRUE,
-  anonymise = TRUE
+  anonymise = TRUE,
+  overwrite = FALSE
 )
 }
 \arguments{
@@ -24,6 +26,8 @@ or anything accepted by the \link[googlesheets4:read_sheet]{read_sheet} function
 
 \item{topic}{character string that indicates the mechanism to which the data
 belongs.}
+
+\item{round}{An integer, 1 or 2, selecting the round within this topic.}
 
 \item{...}{Unused arguments, included only for future extensions of the
 function.}
@@ -40,6 +44,10 @@ Google Sheets.}
 
 \item{anonymise}{logical, if TRUE expert names are anonymised before adding
 the data to the \link{elic_cat} object.}
+
+\item{overwrite}{logical, whether to overwrite existing data already added to
+the \link{elic_cat} object. See section rounds for more
+detail.}
 }
 \value{
 The provided object of class \link{elic_cat} updated with the data.
@@ -75,8 +83,9 @@ category. These estimates should sum up to 1 (probabilities) (or 100
 (percentages)) for each expert and option.
 }
 
-The name of the columns is not important, \code{cat_add_data()} will overwrite
-them according to the following convention:
+The name of the columns is not important,
+\link{cat_add_data} will overwrite them according to the
+following convention:
 
 The first column will be renamed \code{id}, the second column \code{option}, the
 third column \code{category}, the fourth column \code{confidence}, and the fifth column
@@ -103,11 +112,33 @@ expert 1     option 2     category 5            75          0.66
 \section{Data cleaning}{
 
 
-When data are added to the \link{elic_cat} object, first names are standardised
-by converting capital letters to lower case, and by removing any whitespaces
-and punctuation. Then, data are anonymised by converting names to short sha1
-hashes. In this way, sensible information collected during the elicitation
-process never reaches the \link{elic_cat} object.
+When data are added to the \link{elic_cat} object, first names
+are standardised by converting capital letters to lower case, and by removing
+any whitespaces and punctuation. Then, data are anonymised by converting
+names to short sha1 hashes. In this way, sensible information collected
+during the elicitation process never reaches the
+\link{elic_cat} object.
+}
+
+\section{Rounds}{
+
+
+\link{elicitr} supports two elicitation rounds,
+following approaches such as the Delphi and IDEA protocols. The idea behind
+the two rounds is that experts first provide individual estimates, then
+review feedback or discuss differences before submitting revised estimates
+in a second round. This gives experts an opportunity to reconsider their
+judgments while retaining both sets of responses for comparison.
+
+When adding data to the \link{elic_cat} object previously
+created with \link{cat_start}, \link{elicitr} checks
+that the number of responses matches the declared number of experts. When
+adding round 2, it matches expert IDs across rounds and aligns their
+responses. It also flags inconsistencies in expert IDs and can correct a
+single differing ID as a presumed typo under specific conditions. Data must
+be loaded in round 1 before a second elicitation round can be loaded in
+round 2. To replace existing data, the argument \emph{overwrite} must be set to
+\emph{TRUE} in \link{cat_add_data}.
 }
 
 \examples{
@@ -126,23 +157,25 @@ x <- cat_start(topics = my_topics,
 # commands can be piped
 my_elicit <- cat_add_data(x,
                           data_source = topic_1,
-                          topic = "topic_1") |>
-  cat_add_data(data_source = topic_2, topic = "topic_2") |>
-  cat_add_data(data_source = topic_3, topic = "topic_3")
+                          topic = "topic_1",
+                          round = 1) |>
+  cat_add_data(data_source = topic_2, topic = "topic_2", round = 1) |>
+  cat_add_data(data_source = topic_3, topic = "topic_3", round = 1)
 my_elicit
 
-# Add data for the first and second round from a csv file
+# Add first-round data for the three topics from CSV files
 files <- list.files(path = system.file("extdata", package = "elicitr"),
                     pattern = "topic_",
                     full.names = TRUE)
 my_elicit <- cat_add_data(x,
                           data_source = files[1],
-                          topic = "topic_1") |>
-  cat_add_data(data_source = files[2], topic = "topic_2") |>
-  cat_add_data(data_source = files[3], topic = "topic_3")
+                          topic = "topic_1",
+                          round = 1) |>
+  cat_add_data(data_source = files[2], topic = "topic_2", round = 1) |>
+  cat_add_data(data_source = files[3], topic = "topic_3", round = 1)
 my_elicit
 
-# Add data for the first and second round from a xlsx file with three sheets
+# Add data for the three topics from a xlsx file with three sheets
 file <- list.files(path = system.file("extdata", package = "elicitr"),
                    pattern = "topics",
                    full.names = TRUE)
@@ -150,29 +183,29 @@ file <- list.files(path = system.file("extdata", package = "elicitr"),
 my_elicit <- cat_add_data(x,
                           data_source = file,
                           sheet = 1,
-                          topic = "topic_1") |>
+                          topic = "topic_1", round = 1) |>
   cat_add_data(data_source = file,
                sheet = 2,
-               topic = "topic_2") |>
+               topic = "topic_2", round = 1) |>
   cat_add_data(data_source = file,
                sheet = 3,
-               topic = "topic_3")
+               topic = "topic_3", round = 1)
 my_elicit
 # Using the sheet name
 my_elicit <- cat_add_data(x,
                           data_source = file,
                           sheet = "Topic 1",
-                          topic = "topic_1") |>
+                          topic = "topic_1", round = 1) |>
   cat_add_data(data_source = file,
                sheet = "Topic 2",
-               topic = "topic_2") |>
+               topic = "topic_2", round = 1) |>
   cat_add_data(data_source = file,
                sheet = "Topic 3",
-               topic = "topic_3")
+               topic = "topic_3", round = 1)
 my_elicit
 
 \dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
-# Add data for the first and second round from Google Sheets
+# Add data for the three topics from Google Sheets
 googlesheets4::gs4_deauth()
 gs <- "18VHeHB89P1s-6banaVoqOP-ggFmQZYx-z_31nMffAb8"
 
@@ -180,26 +213,26 @@ gs <- "18VHeHB89P1s-6banaVoqOP-ggFmQZYx-z_31nMffAb8"
 my_elicit <- cat_add_data(x,
                           data_source = gs,
                           sheet = 1,
-                          topic = "topic_1") |>
+                          topic = "topic_1", round = 1) |>
   cat_add_data(data_source = gs,
                sheet = 2,
-               topic = "topic_2") |>
+               topic = "topic_2", round = 1) |>
   cat_add_data(data_source = gs,
                sheet = 3,
-               topic = "topic_3")
+               topic = "topic_3", round = 1)
 my_elicit
 
 # (You can also do this using the sheet name)
 \dontrun{
 my_elicit <- cat_add_data(x, data_source = gs,
                           sheet = "Topic 1",
-                          topic = "topic_1") |>
+                          topic = "topic_1", round = 1) |>
   cat_add_data(data_source = gs,
                sheet = "Topic 2",
-               topic = "topic_2") |>
+               topic = "topic_2", round = 1) |>
   cat_add_data(data_source = gs,
                sheet = "Topic 3",
-               topic = "topic_3")
+               topic = "topic_3", round = 1)
 my_elicit
 }
 \dontshow{\}) # examplesIf}

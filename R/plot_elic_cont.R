@@ -41,10 +41,12 @@
 #' \eqn{maximum = best\ guess + (maximum - best\ guess) \frac{scale\_conf}
 #' {confidence}}
 #'
-#' For probability variables (`var_types = "p"`), confidence scaling may
-#' extend the estimated minimum and maximum value below zero or above one.
+#' For probability variables (`var_types = "p", "N", "s", "z" or "r"`),
+#' confidence scaling may extend the estimated minimum and maximum value beyond
+#' the acceptable interval.
 #' To keep the interval within the valid probability range, any scaled minimum
-#' below zero is set to zero, and any scaled maximum above one is set to one.
+#' maximum value breaking the expected interval is set to the minimum or
+#' maximum value allowed for this interval.
 #' A warning is issued when this adjustment is needed.
 #'
 #' The best estimate and the original responses stored in the elicitation object
@@ -158,7 +160,7 @@ plot.elic_cont <- function(x,
                      .data[["id"]])
   elic_type <- get_type(x, var, "elic")
   var_type <- get_type(x, var, "var")
-  idx <- seq_len(x[["experts"]])
+  idx <- seq_len(nrow(data))
 
   grouptruth <- check_grouptruth(group, ids, elic_type, data, truth)
 
@@ -169,33 +171,15 @@ plot.elic_cont <- function(x,
   data <- data |>
     mutate("id" = factor(.data[["id"]], levels = ids))
 
+  # Three or four points elicitation
+  data <- constrain_rescale_data(data,
+                                 idx,
+                                 verbose,
+                                 var_type = var_type,
+                                 elic_type,
+                                 scale_conf,
+                                 var = var)
 
-
-  if (elic_type == "4p") {
-
-    # Rescale min and max
-    data <- rescale_data(data, scale_conf)
-
-    needs_resc <- check_resc_na(data = data, idx = idx)
-
-    if (var_type == "p" && needs_resc) {
-
-      data[["min"]] <- pmax(0, pmin(1, data[["min"]]))
-      data[["max"]] <- pmax(0, pmin(1, data[["max"]]))
-      fn <- as.list(sys.call())[[1]]
-      warn <- "Some values have been constrained to be between {.val {0}} \\
-                 and {.val {1}}."
-      cli::cli_warn(c("!" = warn,
-                      " " = "See the {.field scale_conf} section in the \\
-                             help page for {.fn elicitr::{fn}} for more \\
-                             information."))
-    }
-
-    if (verbose) {
-      cli::cli_alert_success("Rescaled min and max based on confidence \\
-                              estimates")
-    }
-  }
   if (elic_type %in% c("3p", "4p") && group) {
     data[["min"]][data[["id"]] == "Group"] <- mean(data[["min"]][idx],
                                                    na.rm = TRUE)

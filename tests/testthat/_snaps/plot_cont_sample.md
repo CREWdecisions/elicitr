@@ -145,3 +145,31 @@
     Message
       i Replacing `type` with "violin" as "var1" is a one-point variable.
 
+# Deals with NAs correctly
+
+    Code
+      p <- plot(samp, var = "var1", type = "beeswarm")
+    Message
+      i Replacing `type` with "violin" as "var1" is a one-point variable.
+
+---
+
+    Code
+      p <- plot(samp, var = "var1", type = "density")
+    Message
+      i Replacing `type` with "violin" as "var1" is a one-point variable.
+
+---
+
+    Code
+      p <- plot(samp, var = "var1", type = "beeswarm")
+    Message
+      i Replacing `type` with "violin" as "var1" is a one-point variable.
+
+---
+
+    Code
+      p <- plot(samp, var = "var1", type = "density")
+    Message
+      i Replacing `type` with "violin" as "var1" is a one-point variable.
+
