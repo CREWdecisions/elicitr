@@ -99,7 +99,9 @@
       cat_sample_data(x, method = "weighted", topic = "topic_1")
     Condition
       Error in `cat_get_data()`:
-      ! Specify `round` as 1 or 2.
+      ! Incorrect value for `round`:
+      x Argument `round` must be specified as 1 or 2.
+      i See `elicitr::cat_get_data()`.
 
 ---
 

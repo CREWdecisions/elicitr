@@ -271,7 +271,9 @@
       cat_add_data(x, topic_1, topic = "topic_1")
     Condition
       Error in `cat_add_data()`:
-      ! Specify `round` as 1 or 2.
+      ! Incorrect value for `round`:
+      x Argument `round` must be specified as 1 or 2.
+      i See `elicitr::cat_add_data()`.
 
 ---
 
