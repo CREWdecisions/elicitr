@@ -48,7 +48,7 @@
 #' Moehrenschlager, A. & Canessa, S. (2024) Assessing invasion risks using
 #' EICAT‐based expert elicitation: application to a conservation translocation.
 #' Biological Invasions, 26(8), 2707–2721.
-#' <https://doi.org/10.1007/s10530-024-03341-2>
+#' \doi{10.1007/s10530-024-03341-2}
 #'
 #' @examples
 #' # Create the elic_cat object for an elicitation process with three topics,
