@@ -96,11 +96,12 @@ functions for the elicitation of continuous data (e.g.
 Hemming, V., Burgman, M. A., Hanea, A. M., McBride, M. F., & Wintle, B.
 C. (2018). A practical guide to structured expert elicitation using the
 IDEA protocol. Methods in Ecology and Evolution, 9(1), 169–180.
-<https://doi.org/10.1111/2041-210X.12857> Vernet, M., Trask, A.E.,
-Andrews, C.E., Ewen, J.E., Medina, S., Moehrenschlager, A. & Canessa, S.
-(2024) Assessing invasion risks using EICAT‐based expert elicitation:
-application to a conservation translocation. Biological Invasions,
-26(8), 2707–2721. <https://doi.org/10.1007/s10530-024-03341-2>
+[doi:10.1111/2041-210X.12857](https://doi.org/10.1111/2041-210X.12857)
+Vernet, M., Trask, A.E., Andrews, C.E., Ewen, J.E., Medina, S.,
+Moehrenschlager, A. & Canessa, S. (2024) Assessing invasion risks using
+EICAT‐based expert elicitation: application to a conservation
+translocation. Biological Invasions, 26(8), 2707–2721.
+[doi:10.1007/s10530-024-03341-2](https://doi.org/10.1007/s10530-024-03341-2)
 
 ## See also
 
